@@ -39,7 +39,6 @@ import {
 import {
   apiUrl,
   cachePortfolio,
-  getCachedPortfolio,
   resolvePortfolioMedia,
   subscribeToPortfolioUpdates,
 } from "./api";
@@ -559,7 +558,7 @@ function PortfolioLoadingSkeleton() {
 }
 
 function App() {
-  const [portfolio, setPortfolio] = useState<PortfolioContent | null>(getCachedPortfolio);
+  const [portfolio, setPortfolio] = useState<PortfolioContent | null>(null);
   const [portfolioLoadError, setPortfolioLoadError] = useState("");
   const [portfolioRetry, setPortfolioRetry] = useState(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -636,7 +635,8 @@ function App() {
       setPortfolioLoadError("");
       fetch(apiUrl("/api/portfolio"), { signal: controller.signal, cache: "no-store" })
         .then(async (response) => {
-          if (!response.ok) throw new Error("Portfolio content could not be loaded.");
+          if (response.status === 404) throw new Error("No portfolio data was found in the database.");
+          if (!response.ok) throw new Error("Portfolio data could not be loaded from the database.");
           const content = (await response.json()) as PortfolioContent;
           if (!active) return;
           setPortfolio(resolvePortfolioMedia(content));

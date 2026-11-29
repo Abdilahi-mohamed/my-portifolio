@@ -4227,15 +4227,15 @@ html[data-accent-theme="emerald"] { --detail-accent: #059669; }
 html[data-accent-theme="gold"] { --detail-accent: #0F766E; }
 
 html[data-container-mode] .portfolio-home {
-  width: min(760px, calc(100% - 64px));
+  width: min(758px, calc(100% - 66px));
 }
 
 html[data-container-mode="boxed"] .portfolio-home {
-  width: min(960px, calc(100% - 64px));
+  width: min(958px, calc(100% - 66px));
 }
 
-.portfolio-home .portfolio-nav { width: min(760px, calc(100% - 64px)); }
-html[data-container-mode="boxed"] .portfolio-home .portfolio-nav { width: min(960px, calc(100% - 64px)); }
+.portfolio-home .portfolio-nav { width: min(758px, calc(100% - 66px)); }
+html[data-container-mode="boxed"] .portfolio-home .portfolio-nav { width: min(958px, calc(100% - 66px)); }
 
 .portfolio-home::before,
 .portfolio-home::after {
@@ -4327,7 +4327,7 @@ html[data-portfolio-theme] .portfolio-home .experience-post-card {
 .portfolio-home .experience-post-image { max-height: 180px; }
 
 .portfolio-page.project-page {
-  width: min(760px, calc(100% - 64px));
+  width: min(758px, calc(100% - 66px));
   color: var(--detail-copy);
 }
 
