@@ -120,6 +120,7 @@ function makeDraft(kind: EditorKind, item?: Project | Skill | Experience | Certi
       year: certificate?.year ?? "",
       description: certificate?.description ?? "",
       image: certificate?.image ?? "",
+      certificateUrl: certificate?.certificateUrl ?? "",
     };
   }
   const experience = item as Experience | undefined;
@@ -582,6 +583,7 @@ export function AdminDashboard({
           year: draft.year.trim(),
           description: draft.description.trim(),
           image,
+          certificateUrl: draft.certificateUrl.trim(),
         };
         updateContent((current) => {
           const next = [...current.certificates];
@@ -1107,6 +1109,7 @@ export function AdminDashboard({
             <label className="cms-input-label">Year or date<input onChange={(event) => setDraft({ ...draft, year: event.target.value })} required value={draft.year} /></label>
           </div>
           <label className="cms-input-label">Short description<textarea maxLength={500} onChange={(event) => setDraft({ ...draft, description: event.target.value })} rows={3} value={draft.description} /></label>
+          <label className="cms-input-label">Certificate URL <small>Optional link to the certificate or verification page.</small><input maxLength={2000} onChange={(event) => setDraft({ ...draft, certificateUrl: event.target.value })} type="url" value={draft.certificateUrl} /></label>
           <label className="cms-input-label">Certificate image URL <small>Optional when uploading a file.</small><input onChange={(event) => setDraft({ ...draft, image: event.target.value })} type="url" value={draft.image.startsWith("blob:") ? "" : draft.image} /></label>
           <label className="cms-input-label">Upload certificate from your files<span className="cms-file-choice">Choose certificate image<input accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { addCertificateImage(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} type="file" /></span><small>PNG, JPEG, WebP, or GIF · max 8 MB</small></label>
           {certificateImage && <div className="cms-certificate-upload-preview"><img alt="Certificate upload preview" src={certificateImage.url} /><span>Ready to save</span></div>}

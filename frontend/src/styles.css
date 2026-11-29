@@ -4594,16 +4594,16 @@ html[data-portfolio-theme] .portfolio-home .about-panel {
 
 html[data-portfolio-theme="light"] body {
   background:
-    radial-gradient(ellipse 36rem 48rem at 0% 42%, rgb(16 185 129 / 0.065), transparent 76%),
-    radial-gradient(ellipse 36rem 48rem at 100% 62%, rgb(20 184 166 / 0.05), transparent 76%),
+    radial-gradient(ellipse 36rem 48rem at 0% 42%, rgb(59 130 246 / 0.06), transparent 76%),
+    radial-gradient(ellipse 36rem 48rem at 100% 62%, rgb(99 102 241 / 0.045), transparent 76%),
     #F9FBFA;
   background-attachment: fixed;
 }
 
 html[data-portfolio-theme="dark"] body {
   background:
-    radial-gradient(ellipse 40rem 52rem at 0% 42%, rgb(16 185 129 / 0.19), transparent 76%),
-    radial-gradient(ellipse 40rem 52rem at 100% 62%, rgb(20 184 166 / 0.16), transparent 76%),
+    radial-gradient(ellipse 40rem 52rem at 0% 42%, rgb(59 130 246 / 0.2), transparent 76%),
+    radial-gradient(ellipse 40rem 52rem at 100% 62%, rgb(99 102 241 / 0.17), transparent 76%),
     #0B1220;
   background-attachment: fixed;
 }
@@ -4636,3 +4636,34 @@ html[data-portfolio-theme="dark"] body {
 .portfolio-home #projects .project-card-links { margin-top: auto; padding: 0 10px 6px; }
 .portfolio-home #projects .project-links { gap: 4px 8px; }
 .portfolio-home #projects .project-links a { min-height: 22px; font-size: 9px; }
+
+.portfolio-home #certificates .project-grid { grid-auto-rows: 1fr; }
+.portfolio-home #certificates .project-card {
+  display: flex;
+  min-height: 182px;
+  flex-direction: column;
+}
+.portfolio-home #certificates .project-card-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.portfolio-home #certificates .project-image-wrap {
+  height: 96px;
+  flex: 0 0 96px;
+}
+.portfolio-home #certificates .project-content { flex: 1 1 auto; padding: 8px 10px; }
+.portfolio-home #certificates .project-content h3 { font-size: 13px; line-height: 1.35; }
+.portfolio-home #certificates .project-tags { gap: 3px; margin-top: 4px; }
+.portfolio-home #certificates .project-tags span { min-height: 18px; padding: 1px 5px; font-size: 8px; }
+
+html[data-portfolio-theme] .portfolio-home .profile-avatar-frame {
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-portfolio-theme] .portfolio-home .profile-avatar,
+html[data-portfolio-theme] .portfolio-home .profile-avatar-fallback {
+  border-radius: 50%;
+}

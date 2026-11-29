@@ -95,7 +95,7 @@ const portfolioSchema = {
     projectsSection: { type: "object", properties: { label: { type: "string" }, title: { type: "string" }, description: { type: "string" }, projects: { type: "array", items: { type: "object", properties: { category: { type: "string" }, title: { type: "string" }, ownershipLabel: { type: "string", maxLength: 80 }, description: { type: "string" }, image: { type: "string" }, tags: { type: "array", items: { type: "string" } }, liveUrl: { type: "string" }, githubUrl: { type: "string" }, technologies: { type: "array", items: { type: "object", properties: { name: { type: "string" }, id: { type: "string" }, icon: { type: "string" } }, required: ["name", "id", "icon"] } } }, required: ["category", "title", "description"] } } }, required: ["projects"] },
     skillsSection: { type: "object", properties: { label: { type: "string" }, title: { type: "string" }, description: { type: "string" }, skills: { type: "array", items: { type: "object", properties: { name: { type: "string" }, level: { type: "string", pattern: "^(100|[1-9]?\\d)%$" }, icon: { type: "string" }, color: { type: "string", pattern: "^#[\\da-fA-F]{6}$" }, category: { type: "string" } }, required: ["name", "level", "icon", "color"] } } }, required: ["skills"] },
     experience: { type: "array", items: { type: "object", properties: { role: { type: "string" }, company: { type: "string" }, desc: { type: "string" }, year: { type: "string" }, location: { type: "string" }, image: { type: "string" } }, required: ["role", "desc", "year"] } },
-    certificates: { type: "array", items: { type: "object", properties: { title: { type: "string" }, issuer: { type: "string" }, year: { type: "string" }, description: { type: "string" }, image: { type: "string" } }, required: ["title", "issuer", "year", "description", "image"] } },
+    certificates: { type: "array", items: { type: "object", properties: { title: { type: "string" }, issuer: { type: "string" }, year: { type: "string" }, description: { type: "string" }, image: { type: "string" }, certificateUrl: { type: "string", maxLength: 2000 } }, required: ["title", "issuer", "year", "description", "image"] } },
     contact: { type: "object", properties: { email: { type: "string", format: "email" }, location: { type: "string" }, availabilityTitle: { type: "string" }, availabilityDescription: { type: "string" } } },
     footer: { type: "object", properties: { copyright: { type: "string" } } },
   },
@@ -153,6 +153,7 @@ function makeDraft(kind: EditorKind, item?: Project | Skill | Experience | Certi
       year: certificate?.year ?? "",
       description: certificate?.description ?? "",
       image: certificate?.image ?? "",
+      certificateUrl: certificate?.certificateUrl ?? "",
     };
   }
   const experience = item as Experience | undefined;
@@ -618,6 +619,7 @@ export function AdminDashboard({
           year: draft.year.trim(),
           description: draft.description.trim(),
           image,
+          certificateUrl: draft.certificateUrl.trim(),
         };
         updateContent((current) => {
           const next = [...current.certificates];
@@ -1170,6 +1172,7 @@ export function AdminDashboard({
             <label className="cms-input-label">Year or date<input onChange={(event) => setDraft({ ...draft, year: event.target.value })} required value={draft.year} /></label>
           </div>
           <label className="cms-input-label">Short description<textarea maxLength={500} onChange={(event) => setDraft({ ...draft, description: event.target.value })} rows={3} value={draft.description} /></label>
+          <label className="cms-input-label">Certificate URL <small>Optional link to the certificate or verification page.</small><input maxLength={2000} onChange={(event) => setDraft({ ...draft, certificateUrl: event.target.value })} type="url" value={draft.certificateUrl} /></label>
           <label className="cms-input-label">Certificate image URL <small>Optional when uploading a file.</small><input onChange={(event) => setDraft({ ...draft, image: event.target.value })} type="url" value={draft.image.startsWith("blob:") ? "" : draft.image} /></label>
           <label className="cms-input-label">Upload certificate from your files<span className="cms-file-choice">Choose certificate image<input accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { addCertificateImage(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} type="file" /></span><small>PNG, JPEG, WebP, or GIF · max 8 MB</small></label>
           {certificateImage && <div className="cms-certificate-upload-preview"><img alt="Certificate upload preview" src={certificateImage.url} /><span>Ready to save</span></div>}

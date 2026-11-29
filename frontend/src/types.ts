@@ -221,6 +221,7 @@ export type PortfolioContent = {
     year: string;
     description: string;
     image: string;
+    certificateUrl?: string;
   }[];
   contact: {
     label: string;

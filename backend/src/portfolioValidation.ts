@@ -199,7 +199,10 @@ export function isPortfolioContent(value: unknown): boolean {
     !certificates.every((certificate) =>
       isRecord(certificate) &&
       textKeys(certificate, ["title", "issuer", "year", "description", "image"]) &&
-      (certificate.image === "" || isSafeImageReference(certificate.image)),
+      (certificate.image === "" || isSafeImageReference(certificate.image)) &&
+      (certificate.certificateUrl === undefined ||
+        certificate.certificateUrl === "" ||
+        isSafeWebUrl(certificate.certificateUrl)),
     )
   ) return false;
 

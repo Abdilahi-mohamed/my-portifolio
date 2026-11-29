@@ -447,6 +447,14 @@ function CertificateDetailsPage({ certificate }: { certificate: Certificate }) {
             </div>
           </section>
         </div>
+        {certificate.certificateUrl && (
+          <div aria-label="Certificate links" className="project-detail-links">
+            <h2>Certificate link</h2>
+            <a href={certificate.certificateUrl} rel="noopener noreferrer" target="_blank">
+              Open certificate verification link <ArrowUpRight size={15} />
+            </a>
+          </div>
+        )}
       </article>
     </main>
   );
