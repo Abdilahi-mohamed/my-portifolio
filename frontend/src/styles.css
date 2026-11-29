@@ -4656,6 +4656,10 @@ html[data-portfolio-theme="dark"] body {
 .portfolio-home #certificates .project-content h3 { font-size: 13px; line-height: 1.35; }
 .portfolio-home #certificates .project-tags { gap: 3px; margin-top: 4px; }
 .portfolio-home #certificates .project-tags span { min-height: 18px; padding: 1px 5px; font-size: 8px; }
+.portfolio-home #certificates .project-card-links { margin-top: auto; padding: 0 10px 6px; }
+.portfolio-home #certificates .project-links { gap: 4px 8px; }
+.portfolio-home #certificates .project-links a { min-height: 22px; color: var(--home-accent); font-size: 9px; }
+.portfolio-home #certificates .project-links a:hover { color: var(--home-muted); }
 
 html[data-portfolio-theme] .portfolio-home .profile-avatar-frame {
   border-radius: 50%;
