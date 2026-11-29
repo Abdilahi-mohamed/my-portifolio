@@ -23,8 +23,17 @@ export function notifyPortfolioUpdated(): void {
 }
 
 function resolveMediaUrls(value: unknown): unknown {
-  if (typeof value === "string" && value.startsWith("/api/media/")) {
-    return apiUrl(value);
+  if (typeof value === "string") {
+    if (value.startsWith("/api/media/")) return apiUrl(value);
+    if (/^https?:\/\//i.test(value)) {
+      try {
+        const url = new URL(value);
+        const mediaMatch = /^\/api\/media\/([a-f0-9]{32}\.(?:png|jpg|jpeg|webp|gif|mp4|webm))$/i.exec(url.pathname);
+        if (mediaMatch) return apiUrl(`/api/media/${mediaMatch[1]}`);
+      } catch {
+        return value;
+      }
+    }
   }
   if (Array.isArray(value)) return value.map(resolveMediaUrls);
   if (value !== null && typeof value === "object") {

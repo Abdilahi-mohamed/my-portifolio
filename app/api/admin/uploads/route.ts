@@ -1,4 +1,6 @@
 import { randomBytes } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { hasAdminSession } from "@/backend/src/lib/auth";
 import { getStorage, PutObjectCommand } from "@/backend/src/lib/storage";
@@ -30,12 +32,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "The selected file is empty or exceeds its upload size limit." }, { status: 413 });
   }
 
-  const storage = getStorage();
-  if (!storage) {
-    return NextResponse.json({ message: "Configure Cloudflare R2 or the existing object storage before uploading." }, { status: 503 });
-  }
   try {
     const filename = `${randomBytes(16).toString("hex")}.${extension}`;
+    const storage = getStorage();
+    if (!storage) {
+      const uploadDirectory = join(process.cwd(), "backend", "data", "uploads");
+      await mkdir(uploadDirectory, { recursive: true });
+      await writeFile(join(uploadDirectory, filename), media);
+      return NextResponse.json({ url: `/api/media/${filename}` }, { status: 201 });
+    }
     await storage.client.send(new PutObjectCommand({
       Bucket: storage.bucket,
       Key: filename,
