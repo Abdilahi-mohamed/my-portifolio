@@ -801,40 +801,6 @@ function App() {
 
   return (
     <main className="portfolio-page portfolio-home">
-      <header className="portfolio-nav">
-        <a aria-label={`${profile.profileName} home`} className="portfolio-nav-brand" href="#profile">
-          <span aria-hidden="true">AA</span>
-          <strong>{profile.profileName.split(" ")[0]}</strong>
-        </a>
-        <nav aria-label="Main navigation" className="portfolio-nav-links">
-          <a aria-current={activeSection === "about" ? "location" : undefined} href="#about" onClick={() => setActiveSection("about")}>About</a>
-          <a aria-current={activeSection === "projects" ? "location" : undefined} href="#projects" onClick={() => setActiveSection("projects")}>Projects</a>
-          <a aria-current={activeSection === "experience" ? "location" : undefined} href="#experience" onClick={() => setActiveSection("experience")}>Experience</a>
-          <a aria-current={activeSection === "skills" ? "location" : undefined} href="#skills" onClick={() => setActiveSection("skills")}>Skills</a>
-          <a aria-current={activeSection === "certificates" ? "location" : undefined} href="#certificates" onClick={() => setActiveSection("certificates")}>Certificates</a>
-        </nav>
-        <div className="portfolio-nav-actions">
-          <button
-            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-            onClick={() => setDarkMode((enabled) => !enabled)}
-            title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-            type="button"
-          >
-            {darkMode ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-          <button
-            aria-label={containerMode === "boxed" ? "Use compact container" : "Use boxed frame"}
-            aria-pressed={containerMode === "boxed"}
-            onClick={() => setContainerMode((mode) => mode === "compact" ? "boxed" : "compact")}
-            title={containerMode === "boxed" ? "Use compact container" : "Use boxed frame"}
-            type="button"
-          >
-            <Layers3 size={16} />
-          </button>
-          <a className="portfolio-nav-hire" href="#contact">Hire me <ArrowUpRight size={15} /></a>
-        </div>
-      </header>
-
       <section aria-label="Profile" className="profile" id="profile">
         <div className="profile-content">
           <div className="profile-avatar-frame">
@@ -1141,6 +1107,41 @@ function App() {
 
         </div>
       </section>
+
+      <header className="portfolio-nav">
+        <a aria-label={`${profile.profileName} home`} className="portfolio-nav-brand" href="#profile">
+          <span aria-hidden="true">AA</span>
+          <strong>{profile.profileName.split(" ")[0]}</strong>
+        </a>
+        <nav aria-label="Main navigation" className="portfolio-nav-links">
+          <a aria-current={activeSection === "about" ? "location" : undefined} href="#about" onClick={() => setActiveSection("about")}>About</a>
+          <a aria-current={activeSection === "projects" ? "location" : undefined} href="#projects" onClick={() => setActiveSection("projects")}>Projects</a>
+          <a aria-current={activeSection === "experience" ? "location" : undefined} href="#experience" onClick={() => setActiveSection("experience")}>Experience</a>
+          <a aria-current={activeSection === "skills" ? "location" : undefined} href="#skills" onClick={() => setActiveSection("skills")}>Skills</a>
+          <a aria-current={activeSection === "certificates" ? "location" : undefined} href="#certificates" onClick={() => setActiveSection("certificates")}>Certificates</a>
+          <a aria-current={activeSection === "contact" ? "location" : undefined} href="#contact" onClick={() => setActiveSection("contact")}>Contact me</a>
+        </nav>
+        <div className="portfolio-nav-actions">
+          <button
+            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+            onClick={() => setDarkMode((enabled) => !enabled)}
+            title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+            type="button"
+          >
+            {darkMode ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+          <button
+            aria-label={containerMode === "boxed" ? "Use compact container" : "Use boxed frame"}
+            aria-pressed={containerMode === "boxed"}
+            onClick={() => setContainerMode((mode) => mode === "compact" ? "boxed" : "compact")}
+            title={containerMode === "boxed" ? "Use compact container" : "Use boxed frame"}
+            type="button"
+          >
+            <Layers3 size={16} />
+          </button>
+          <a className="portfolio-nav-hire" href="#contact">Hire me <ArrowUpRight size={15} /></a>
+        </div>
+      </header>
 
       <footer className="page-footer">
         <span>{portfolio.footer.copyright || `© ${new Date().getFullYear()} ${profile.profileName}`}</span>
