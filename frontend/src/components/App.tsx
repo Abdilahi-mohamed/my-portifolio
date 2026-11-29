@@ -563,7 +563,7 @@ function App() {
   const [portfolioLoadError, setPortfolioLoadError] = useState("");
   const [portfolioRetry, setPortfolioRetry] = useState(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
   const [accentTheme, setAccentTheme] = useState<AccentTheme>("aurora");
   const [containerMode, setContainerMode] = useState<ContainerMode>("compact");
   const [themeReady, setThemeReady] = useState(false);
@@ -782,6 +782,40 @@ function App() {
 
   return (
     <main className="portfolio-page portfolio-home">
+      <header className="portfolio-nav">
+        <a aria-label={`${profile.profileName} home`} className="portfolio-nav-brand" href="#profile">
+          <span aria-hidden="true">AA</span>
+          <strong>{profile.profileName.split(" ")[0]}</strong>
+        </a>
+        <nav aria-label="Main navigation" className="portfolio-nav-links">
+          <a href="#about">About</a>
+          <a href="#projects">Projects</a>
+          <a href="#experience">Experience</a>
+          <a href="#skills">Skills</a>
+          <a href="#certificates">Certificates</a>
+        </nav>
+        <div className="portfolio-nav-actions">
+          <button
+            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+            onClick={() => setDarkMode((enabled) => !enabled)}
+            title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+            type="button"
+          >
+            {darkMode ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+          <button
+            aria-label={containerMode === "boxed" ? "Use compact container" : "Use boxed frame"}
+            aria-pressed={containerMode === "boxed"}
+            onClick={() => setContainerMode((mode) => mode === "compact" ? "boxed" : "compact")}
+            title={containerMode === "boxed" ? "Use compact container" : "Use boxed frame"}
+            type="button"
+          >
+            <Layers3 size={16} />
+          </button>
+          <a className="portfolio-nav-hire" href="#contact">Hire me <ArrowUpRight size={15} /></a>
+        </div>
+      </header>
+
       <section aria-label="Profile" className="profile" id="profile">
         <div className="profile-content">
           <div className="profile-avatar-frame">
@@ -790,6 +824,7 @@ function App() {
               : <span aria-label={`${profile.profileName} profile photo`} className="profile-avatar-fallback">
                 {profile.profileName.slice(0, 1).toUpperCase()}
               </span>}
+            <span aria-label="Available for work" className="profile-online-indicator" />
           </div>
           {profile.location && (
             <p className="profile-location"><MapPin size={13} /> {profile.location}</p>
@@ -798,22 +833,26 @@ function App() {
             <div className="profile-name-row">
               <h1>{profile.profileName}</h1>
             </div>
-            {profile.title && <p>{profile.title}</p>}
+            {profile.profileRole && <p>{profile.profileRole}</p>}
+          </div>
+          {(profile.title || profile.profileDescription) && (
+            <div
+              className="hero-description"
+              dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(profile.title || profile.profileDescription) }}
+            />
+          )}
+          <div className="profile-actions">
+            <a className="hero-primary-action" href="#projects">
+              {portfolio.hero.projectsButton || "View projects"} <ArrowUpRight size={16} />
+            </a>
+            <a className="hero-secondary-action" href="#contact">
+              {portfolio.hero.contactButton || "Contact me"}
+            </a>
           </div>
         </div>
       </section>
 
       <div className="portfolio-intro-grid">
-        <section aria-label="About" className="about-panel" id="about">
-          <p className="eyebrow">{profile.label || "A LITTLE ABOUT ME"}</p>
-          <div className="about-rich-text" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(profile.bio || profile.profileDescription) }} />
-          {profile.values.length > 0 && (
-            <div className="about-values">
-              {profile.values.map((value) => <span key={value.title}>{value.title}</span>)}
-            </div>
-          )}
-        </section>
-
         <section aria-labelledby="summary-title" className="summary-section">
           <div className="summary-heading">
             <p className="eyebrow">{profile.snapshotLabel || "PORTFOLIO SNAPSHOT"}</p>
@@ -846,6 +885,19 @@ function App() {
               <strong>{portfolio.experience.length.toString().padStart(2, "0")}</strong>
             </article>
           </div>
+        </section>
+
+        <section aria-labelledby="about-title" className="about-panel" id="about">
+          <div className="about-heading">
+            <p className="eyebrow">{profile.label || "ABOUT ME"}</p>
+            <h2 id="about-title">{profile.bioTitle || "Who I am"}</h2>
+          </div>
+          <div className="about-rich-text" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(profile.bio || profile.profileDescription) }} />
+          {profile.values.length > 0 && (
+            <div className="about-values">
+              {profile.values.map((value) => <span key={value.title}>{value.title}</span>)}
+            </div>
+          )}
         </section>
       </div>
 
@@ -1075,34 +1127,6 @@ function App() {
         <span>{portfolio.footer.copyright || `© ${new Date().getFullYear()} ${profile.profileName}`}</span>
         <a href="#profile"><Home size={14} /> Back to top</a>
       </footer>
-
-      <nav aria-label="Main navigation" className="quick-nav">
-        <a href="#about">About</a>
-        <a href="#projects">Projects</a>
-        <a href="#certificates">Certificates</a>
-        <a href="#experience">Experiences</a>
-        <a href="#skills">Skills</a>
-        <a href="#contact">Contact</a>
-        <button
-          aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-          onClick={() => setDarkMode((enabled) => !enabled)}
-          title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-          type="button"
-        >
-          {darkMode ? <Sun size={14} /> : <Moon size={14} />}
-          <span>{darkMode ? "Light" : "Dark"}</span>
-        </button>
-        <button
-          aria-label={containerMode === "boxed" ? "Use compact container" : "Use boxed frame"}
-          aria-pressed={containerMode === "boxed"}
-          onClick={() => setContainerMode((mode) => mode === "compact" ? "boxed" : "compact")}
-          title={containerMode === "boxed" ? "Use compact container" : "Use boxed frame"}
-          type="button"
-        >
-          <Layers3 size={14} />
-          <span>{containerMode === "boxed" ? "Boxed" : "Compact"}</span>
-        </button>
-      </nav>
 
       {toast && (
         <div aria-live="polite" className="toast" role="status">
