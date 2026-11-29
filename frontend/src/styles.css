@@ -4585,3 +4585,25 @@ html[data-portfolio-theme] .portfolio-home .about-panel {
   .portfolio-home .contact-section { padding-top: 30px; }
   .portfolio-home .section-heading { margin-bottom: 13px; }
 }
+
+.portfolio-home::before,
+.portfolio-home::after {
+  display: none;
+  content: none;
+}
+
+html[data-portfolio-theme="light"] body {
+  background:
+    radial-gradient(ellipse 36rem 48rem at 0% 42%, rgb(16 185 129 / 0.065), transparent 76%),
+    radial-gradient(ellipse 36rem 48rem at 100% 62%, rgb(20 184 166 / 0.05), transparent 76%),
+    #F9FBFA;
+  background-attachment: fixed;
+}
+
+html[data-portfolio-theme="dark"] body {
+  background:
+    radial-gradient(ellipse 40rem 52rem at 0% 42%, rgb(16 185 129 / 0.19), transparent 76%),
+    radial-gradient(ellipse 40rem 52rem at 100% 62%, rgb(20 184 166 / 0.16), transparent 76%),
+    #0B1220;
+  background-attachment: fixed;
+}

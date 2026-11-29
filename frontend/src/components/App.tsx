@@ -948,6 +948,39 @@ function App() {
         )}
       </section>
 
+      <section aria-labelledby="skills-title" className="skills-section" id="skills">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">TECH STACK</p>
+            <h2 id="skills-title">Tech Stack</h2>
+            {portfolio.skillsSection.description && <div className="section-description rich-section-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(portfolio.skillsSection.description) }} />}
+          </div>
+        </div>
+        {skills.length > 0 ? (
+          <div className="skills-chip-list">
+            {skills.map((skill) => {
+              const Icon = icons[skill.icon] ?? ExternalLink;
+              const iconColor = programmingIconColor(skill.icon, skill.color);
+              return (
+                <span className="skill-chip" key={`${skill.category}-${skill.name}`}>
+                  <span aria-hidden="true" className="skill-chip-icon" style={{
+                    color: iconColor,
+                    backgroundColor: programmingIconBackground(skill.icon) ?? "#292524",
+                  }}>
+                    {isProgrammingLanguageIcon(skill.icon)
+                      ? <ProgrammingLanguageIcon name={skill.icon} size={16} color={iconColor} />
+                      : <Icon size={16} strokeWidth={1.8} />}
+                  </span>
+                  <span>{skill.name}</span>
+                </span>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="section-empty">Skills will appear here when added.</p>
+        )}
+      </section>
+
       <GitHubActivity />
 
       <section aria-labelledby="certificates-title" className="projects-section" id="certificates">
@@ -1015,39 +1048,6 @@ function App() {
           </div>
         ) : (
           <p className="section-empty">Experiences will appear here when added.</p>
-        )}
-      </section>
-
-      <section aria-labelledby="skills-title" className="skills-section" id="skills">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">TECH STACK</p>
-            <h2 id="skills-title">Tech Stack</h2>
-            {portfolio.skillsSection.description && <div className="section-description rich-section-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(portfolio.skillsSection.description) }} />}
-          </div>
-        </div>
-        {skills.length > 0 ? (
-          <div className="skills-chip-list">
-            {skills.map((skill) => {
-              const Icon = icons[skill.icon] ?? ExternalLink;
-              const iconColor = programmingIconColor(skill.icon, skill.color);
-              return (
-                <span className="skill-chip" key={`${skill.category}-${skill.name}`}>
-                  <span aria-hidden="true" className="skill-chip-icon" style={{
-                    color: iconColor,
-                    backgroundColor: programmingIconBackground(skill.icon) ?? "#292524",
-                  }}>
-                    {isProgrammingLanguageIcon(skill.icon)
-                      ? <ProgrammingLanguageIcon name={skill.icon} size={16} color={iconColor} />
-                      : <Icon size={16} strokeWidth={1.8} />}
-                  </span>
-                  <span>{skill.name}</span>
-                </span>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="section-empty">Skills will appear here when added.</p>
         )}
       </section>
 
