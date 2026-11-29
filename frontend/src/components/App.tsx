@@ -39,7 +39,6 @@ import {
 import {
   apiUrl,
   cachePortfolio,
-  getCachedPortfolio,
   resolvePortfolioMedia,
   subscribeToPortfolioUpdates,
 } from "./api";
@@ -559,7 +558,7 @@ function PortfolioLoadingSkeleton() {
 }
 
 function App() {
-  const [portfolio, setPortfolio] = useState<PortfolioContent | null>(getCachedPortfolio);
+  const [portfolio, setPortfolio] = useState<PortfolioContent | null>(null);
   const [portfolioLoadError, setPortfolioLoadError] = useState("");
   const [portfolioRetry, setPortfolioRetry] = useState(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -567,6 +566,7 @@ function App() {
   const [accentTheme, setAccentTheme] = useState<AccentTheme>("aurora");
   const [containerMode, setContainerMode] = useState<ContainerMode>("compact");
   const [themeReady, setThemeReady] = useState(false);
+  const [activeSection, setActiveSection] = useState("about");
 
   useEffect(() => {
     try {
@@ -609,6 +609,24 @@ function App() {
   }, [accentTheme, containerMode, darkMode, themeReady]);
 
   useEffect(() => {
+    if (!portfolio || !("IntersectionObserver" in window)) return;
+    const sectionIds = ["about", "projects", "experience", "skills", "certificates", "contact"];
+    const observer = new IntersectionObserver((entries) => {
+      const currentSection = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((first, second) => second.intersectionRatio - first.intersectionRatio)[0];
+      if (currentSection) setActiveSection(currentSection.target.id);
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: [0, 0.15, 0.4] });
+
+    sectionIds.forEach((id) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+
+    return () => observer.disconnect();
+  }, [portfolio]);
+
+  useEffect(() => {
     let active = true;
     let controller: AbortController | null = null;
     const loadPortfolio = () => {
@@ -617,7 +635,8 @@ function App() {
       setPortfolioLoadError("");
       fetch(apiUrl("/api/portfolio"), { signal: controller.signal, cache: "no-store" })
         .then(async (response) => {
-          if (!response.ok) throw new Error("Portfolio content could not be loaded.");
+          if (response.status === 404) throw new Error("No portfolio data was found in the database.");
+          if (!response.ok) throw new Error("Portfolio data could not be loaded from the database.");
           const content = (await response.json()) as PortfolioContent;
           if (!active) return;
           setPortfolio(resolvePortfolioMedia(content));
@@ -788,11 +807,11 @@ function App() {
           <strong>{profile.profileName.split(" ")[0]}</strong>
         </a>
         <nav aria-label="Main navigation" className="portfolio-nav-links">
-          <a href="#about">About</a>
-          <a href="#projects">Projects</a>
-          <a href="#experience">Experience</a>
-          <a href="#skills">Skills</a>
-          <a href="#certificates">Certificates</a>
+          <a aria-current={activeSection === "about" ? "location" : undefined} href="#about" onClick={() => setActiveSection("about")}>About</a>
+          <a aria-current={activeSection === "projects" ? "location" : undefined} href="#projects" onClick={() => setActiveSection("projects")}>Projects</a>
+          <a aria-current={activeSection === "experience" ? "location" : undefined} href="#experience" onClick={() => setActiveSection("experience")}>Experience</a>
+          <a aria-current={activeSection === "skills" ? "location" : undefined} href="#skills" onClick={() => setActiveSection("skills")}>Skills</a>
+          <a aria-current={activeSection === "certificates" ? "location" : undefined} href="#certificates" onClick={() => setActiveSection("certificates")}>Certificates</a>
         </nav>
         <div className="portfolio-nav-actions">
           <button
@@ -853,6 +872,19 @@ function App() {
       </section>
 
       <div className="portfolio-intro-grid">
+        <section aria-labelledby="about-title" className="about-panel" id="about">
+          <div className="about-heading">
+            <p className="eyebrow">{profile.label || "ABOUT ME"}</p>
+            <h2 id="about-title">{profile.bioTitle || "Who I am"}</h2>
+          </div>
+          <div className="about-rich-text" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(profile.bio || profile.profileDescription) }} />
+          {profile.values.length > 0 && (
+            <div className="about-values">
+              {profile.values.map((value) => <span key={value.title}>{value.title}</span>)}
+            </div>
+          )}
+        </section>
+
         <section aria-labelledby="summary-title" className="summary-section">
           <div className="summary-heading">
             <p className="eyebrow">{profile.snapshotLabel || "PORTFOLIO SNAPSHOT"}</p>
@@ -885,19 +917,6 @@ function App() {
               <strong>{portfolio.experience.length.toString().padStart(2, "0")}</strong>
             </article>
           </div>
-        </section>
-
-        <section aria-labelledby="about-title" className="about-panel" id="about">
-          <div className="about-heading">
-            <p className="eyebrow">{profile.label || "ABOUT ME"}</p>
-            <h2 id="about-title">{profile.bioTitle || "Who I am"}</h2>
-          </div>
-          <div className="about-rich-text" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(profile.bio || profile.profileDescription) }} />
-          {profile.values.length > 0 && (
-            <div className="about-values">
-              {profile.values.map((value) => <span key={value.title}>{value.title}</span>)}
-            </div>
-          )}
         </section>
       </div>
 
@@ -975,7 +994,7 @@ function App() {
         {portfolio.certificates.length > 0 ? (
           <div className="project-grid">
             {portfolio.certificates.map((certificate, index) => (
-              <article className="project-card" key={`${certificate.title}-${certificate.issuer}-${certificate.year}`}>
+              <article className="project-card certificate-project-card" key={`${certificate.title}-${certificate.issuer}-${certificate.year}`}>
                 <a aria-label={`View ${certificate.title} certificate details`} className="project-card-main" href={`/certificates/${index}`}>
                   <div className="project-image-wrap">
                     {certificate.image
