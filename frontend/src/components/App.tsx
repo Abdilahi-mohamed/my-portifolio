@@ -1017,6 +1017,20 @@ function App() {
                     {certificate.year && <div className="project-tags"><span>{certificate.year}</span></div>}
                   </div>
                 </a>
+                {certificate.certificateUrl && (
+                  <div className="project-card-links">
+                    <div className="project-links">
+                      <a
+                        aria-label={`Open ${certificate.title} certificate verification link`}
+                        href={certificate.certificateUrl}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        Open certificate verification link <ArrowUpRight size={14} />
+                      </a>
+                    </div>
+                  </div>
+                )}
               </article>
             ))}
           </div>

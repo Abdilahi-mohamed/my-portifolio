@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   ArrowDownToLine,
   ArrowUpRight,
+  Award,
+  Briefcase,
   Check,
   CircleHelp,
   Code2,
@@ -918,6 +920,8 @@ export function AdminDashboard({
           <a href="#configuration"><Settings2 size={16} /> Profile details</a>
           <a href="#manifest"><FolderKanban size={16} /> Projects <span>{projects.length}</span></a>
           <a href="#skills"><Code2 size={16} /> Skills <span>{skills.length}</span></a>
+          <a href="#certificates"><Award size={16} /> Certificates <span>{certificates.length}</span></a>
+          <a href="#experience"><Briefcase size={16} /> Experience <span>{experiences.length}</span></a>
           <a href="#contact-editor"><ExternalLink size={16} /> Social profiles</a>
           <a href="#sections"><LayoutDashboard size={16} /> Sections</a>
           <a href="/admin/analytics"><Eye size={16} /> Visitors</a>
@@ -971,6 +975,66 @@ export function AdminDashboard({
                 <div className="cms-panel-heading"><div><span className="cms-section-index">02 / STACKS & FLUENCY</span><h2>Technical skills</h2><p>Manage skills across Frontend, Backend, Databases, and Tools.</p></div><button className="cms-add-link" onClick={() => openEditor("skill")} type="button"><Plus size={15} /> Add skill</button></div>
                 <div className="cms-tabs" role="tablist" aria-label="Skill categories">{skillCategories.map((category) => <button aria-selected={skillFilter === category} className={skillFilter === category ? "is-active" : ""} key={category} onClick={() => setSkillFilter(category)} role="tab" type="button">{category}</button>)}</div>
                 <div className="cms-skills-grid">{visibleSkills.map(({ skill, index }) => <article className="cms-skill-row" key={`${skill.name}-${index}`}><span className="cms-skill-symbol" style={{ color: programmingIconColor(skill.icon, skill.color), backgroundColor: programmingIconBackground(skill.icon) ?? "#F9F8F6" }}>{isProgrammingLanguageIcon(skill.icon) ? <ProgrammingLanguageIcon name={skill.icon} size={19} color={programmingIconColor(skill.icon, skill.color)} /> : <Code2 size={19} />}</span><div className="cms-skill-main"><div className="cms-skill-label"><strong>{skill.name}</strong><span>{skill.level}</span></div><div className="cms-meter"><i style={{ width: skill.level }} /></div><small>{skill.category ?? "Other"}</small></div><div className="cms-skill-actions"><button aria-label={`Edit ${skill.name}`} onClick={() => openEditor("skill", index)} type="button"><Settings2 size={14} /></button><button aria-label={`Delete ${skill.name}`} onClick={() => removeItem("skill", index)} type="button"><Trash2 size={14} /></button></div></article>)}<button className="cms-skill-add" onClick={() => openEditor("skill")} type="button"><Plus size={18} /><span>Add a skill</span></button></div>
+              </section>
+
+              <section className="cms-panel" id="certificates">
+                <div className="cms-panel-heading">
+                  <div><span className="cms-section-index">03 / CERTIFICATES</span><h2>Certificates</h2><p>Keep existing certificates and add more to your portfolio.</p></div>
+                  <button className="cms-add-link" onClick={() => openEditor("certificate")} type="button"><Plus size={15} /> Add certificate</button>
+                </div>
+                {certificates.length > 0 ? (
+                  <div className="cms-certificate-list">
+                    {certificates.map((certificate, index) => (
+                      <article className="cms-certificate-row" key={`${certificate.title}-${certificate.issuer}-${certificate.year}-${index}`}>
+                        {certificate.image
+                          ? <img alt={`${certificate.title} certificate`} onError={(event) => { event.currentTarget.style.display = "none"; }} src={certificate.image} />
+                          : <div aria-label="Certificate image not added" className="cms-certificate-placeholder" role="img"><Award size={18} /></div>}
+                        <div className="cms-certificate-copy">
+                          <strong>{certificate.title}</strong>
+                          <span>{[certificate.issuer, certificate.year].filter(Boolean).join(" · ")}</span>
+                          {certificate.certificateUrl && <small>Verification URL added</small>}
+                        </div>
+                        <div className="cms-certificate-actions">
+                          <button aria-label={`Edit ${certificate.title}`} onClick={() => openEditor("certificate", index)} title="Edit certificate" type="button"><Settings2 size={14} /></button>
+                          <button aria-label={`Delete ${certificate.title}`} onClick={() => removeItem("certificate", index)} title="Delete certificate" type="button"><Trash2 size={14} /></button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : <div className="cms-empty">No certificates yet. Add one to show it on your portfolio.</div>}
+              </section>
+
+              <section className="cms-panel" id="experience">
+                <div className="cms-panel-heading">
+                  <div><span className="cms-section-index">04 / EXPERIENCE</span><h2>Experience</h2><p>Manage your work history and add more roles.</p></div>
+                  <button className="cms-add-link" onClick={() => openEditor("experience")} type="button"><Plus size={15} /> Add experience</button>
+                </div>
+                {experiences.length > 0 ? (
+                  <div className="cms-timeline">
+                    {experiences.map((experience, index) => (
+                      <article className="cms-experience" key={`${experience.role}-${experience.company}-${experience.year}-${index}`}>
+                        {experience.image
+                          ? <img alt={`${experience.company || experience.role} workplace`} className="cms-experience-image" onError={(event) => { event.currentTarget.style.display = "none"; }} src={experience.image} />
+                          : <span aria-hidden="true" className="cms-company-mark"><Briefcase size={16} /></span>}
+                        <div className="cms-experience-copy">
+                          <div className="cms-experience-title">
+                            <div>
+                              <h3>{experience.role}</h3>
+                              {experience.company && <strong>{experience.company}</strong>}
+                            </div>
+                            <span>{experience.year}</span>
+                            <div className="cms-experience-actions">
+                              <button aria-label={`Edit ${experience.role}`} onClick={() => openEditor("experience", index)} title="Edit experience" type="button"><Settings2 size={13} /></button>
+                              <button aria-label={`Delete ${experience.role}`} onClick={() => removeItem("experience", index)} title="Delete experience" type="button"><Trash2 size={13} /></button>
+                            </div>
+                          </div>
+                          {experience.desc && <p>{experience.desc}</p>}
+                          {experience.location && <small>{experience.location}</small>}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : <div className="cms-empty">No experience yet. Add a role to show it on your portfolio.</div>}
               </section>
 
             </div>

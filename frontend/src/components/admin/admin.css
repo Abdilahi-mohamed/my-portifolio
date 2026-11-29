@@ -403,6 +403,10 @@
   .cms-certificate-actions { grid-column: 2; justify-self: end; }
 }
 
+@media (hover: none) {
+  .cms-experience-actions { opacity: 1; }
+}
+
 .cms-app {
   --cms-ink: #FFFBEB;
   --cms-muted: #E5C76B;
