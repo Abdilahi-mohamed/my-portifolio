@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { unlink } from "node:fs/promises";
+import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { hasAdminSession } from "@/backend/src/lib/auth";
 import { getCollection } from "@/backend/src/lib/mongodb";
@@ -71,12 +73,18 @@ export async function PUT(request: NextRequest) {
       [...nextText.matchAll(/\/api\/media\/([a-f0-9]{32}\.(?:png|jpg|jpeg|webp|gif|mp4|webm))/gi)]
         .map((matchItem) => matchItem[1]),
     );
-    const storage = getStorage();
-    if (storage) {
-      for (const key of previousKeys) {
-        if (nextKeys.has(key)) continue;
+    for (const key of previousKeys) {
+      if (nextKeys.has(key)) continue;
+      const storage = getStorage();
+      if (storage) {
         await storage.client.send(new DeleteObjectCommand({ Bucket: storage.bucket, Key: key })).catch((error) => {
           console.error("Unable to delete obsolete media:", key, error);
+        });
+      } else {
+        await unlink(join(process.cwd(), "backend", "data", "uploads", key)).catch((error) => {
+          if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+            console.error("Unable to delete obsolete local media:", key, error);
+          }
         });
       }
     }

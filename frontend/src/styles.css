@@ -3023,6 +3023,35 @@ html[data-portfolio-theme="dark"] .portfolio-home .profile-avatar-frame {
   background: transparent;
 }
 
+/* Keep every portfolio card flat in both themes. */
+.portfolio-page :is(
+  .profile,
+  .summary-card,
+  .project-card,
+  .skill-card,
+  .credential-panel,
+  .certificate-card,
+  .experience-post-card,
+  .social-card,
+  .availability-card,
+  .contact-email-card,
+  .github-activity-graph-frame,
+  .about-panel,
+  .contact-section,
+  .project-detail-page,
+  .project-detail-dialog,
+  .portfolio-skeleton-profile,
+  .portfolio-skeleton-summary-card,
+  .portfolio-skeleton-project-card,
+  .portfolio-menu-items,
+  .password-dialog,
+  .empty-projects,
+  .section-empty,
+  .topbar
+) {
+  box-shadow: none !important;
+}
+
 html[data-portfolio-theme="dark"] .portfolio-home .topbar-nav .topbar-nav-link {
   border: 0;
   color: #FFFBEB;
