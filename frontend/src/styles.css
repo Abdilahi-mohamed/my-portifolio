@@ -4607,3 +4607,32 @@ html[data-portfolio-theme="dark"] body {
     #0B1220;
   background-attachment: fixed;
 }
+
+.portfolio-home #projects .project-grid {
+  grid-auto-rows: 1fr;
+}
+
+.portfolio-home #projects .project-card {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.portfolio-home #projects .project-card-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.portfolio-home #projects .project-image-wrap {
+  height: 96px;
+  flex: 0 0 96px;
+}
+
+.portfolio-home #projects .project-content { padding: 8px 10px; }
+.portfolio-home #projects .project-content h3 { font-size: 13px; line-height: 1.35; }
+.portfolio-home #projects .project-tags { gap: 3px; margin-top: 4px; }
+.portfolio-home #projects .project-tags span { min-height: 18px; padding: 1px 5px; font-size: 8px; }
+.portfolio-home #projects .project-card-links { margin-top: auto; padding: 0 10px 6px; }
+.portfolio-home #projects .project-links { gap: 4px 8px; }
+.portfolio-home #projects .project-links a { min-height: 22px; font-size: 9px; }
