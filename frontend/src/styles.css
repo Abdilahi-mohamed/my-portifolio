@@ -4477,6 +4477,63 @@ html[data-portfolio-theme] .portfolio-page.project-page > .project-detail-page[a
   }
 }
 
+/* Keep the experience cards compact instead of stretching them across the page. */
+.portfolio-home .experience-post-feed {
+  grid-template-columns: repeat(2, minmax(0, 320px));
+  justify-content: center;
+  gap: 12px;
+}
+
+html[data-portfolio-theme] .portfolio-home .experience-post-card {
+  gap: 7px;
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.portfolio-home .experience-post-header {
+  gap: 8px;
+}
+
+.portfolio-home .experience-post-icon {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+}
+
+.portfolio-home .experience-post-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.portfolio-home .experience-post-heading h3 {
+  font-size: 13px;
+}
+
+.portfolio-home .experience-post-company {
+  font-size: 11px;
+}
+
+.portfolio-home .experience-post-meta,
+.portfolio-home .experience-post-description {
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.portfolio-home .experience-post-description {
+  margin-top: 5px;
+  -webkit-line-clamp: 2;
+}
+
+.portfolio-home .experience-post-image {
+  max-height: 130px;
+}
+
+@media (max-width: 620px) {
+  .portfolio-home .experience-post-feed {
+    grid-template-columns: 1fr;
+  }
+}
+
 html[data-portfolio-theme] .portfolio-page.portfolio-home .summary-card {
   min-height: 84px;
   padding: 12px 10px;
@@ -4670,4 +4727,59 @@ html[data-portfolio-theme] .portfolio-home .profile-avatar-frame {
 html[data-portfolio-theme] .portfolio-home .profile-avatar,
 html[data-portfolio-theme] .portfolio-home .profile-avatar-fallback {
   border-radius: 50%;
+}
+
+.portfolio-home .experience-post-feed {
+  grid-template-columns: repeat(2, minmax(0, 320px));
+  gap: 12px;
+}
+
+html[data-portfolio-theme] .portfolio-home .experience-post-card {
+  gap: 7px;
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.portfolio-home .experience-post-header {
+  gap: 8px;
+}
+
+.portfolio-home .experience-post-icon {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+}
+
+.portfolio-home .experience-post-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.portfolio-home .experience-post-heading h3 {
+  font-size: 13px;
+}
+
+.portfolio-home .experience-post-company {
+  font-size: 11px;
+}
+
+.portfolio-home .experience-post-meta,
+.portfolio-home .experience-post-description {
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.portfolio-home .experience-post-description {
+  margin-top: 5px;
+  -webkit-line-clamp: 2;
+}
+
+.portfolio-home .experience-post-image {
+  max-height: 130px;
+}
+
+@media (max-width: 620px) {
+  .portfolio-home .experience-post-feed {
+    grid-template-columns: 1fr;
+  }
 }
