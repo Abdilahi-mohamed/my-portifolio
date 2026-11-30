@@ -4534,6 +4534,10 @@ html[data-portfolio-theme] .portfolio-home .experience-post-card {
   }
 }
 
+.portfolio-home #experience + #contact {
+  margin-top: 2px;
+}
+
 html[data-portfolio-theme] .portfolio-page.portfolio-home .summary-card {
   min-height: 84px;
   padding: 12px 10px;
