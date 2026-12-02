@@ -1033,19 +1033,21 @@ function App() {
         </div>
         {portfolio.experience.length > 0 ? (
           <div className="experience-post-feed">
-            {portfolio.experience.map((experience, index) => (
+            {portfolio.experience.map((experience) => (
               <article className="experience-post-card" key={`${experience.role}-${experience.company}-${experience.year}`}>
-                <header className="experience-post-header">
-                  <span aria-hidden="true" className="experience-post-icon"><Briefcase size={20} /></span>
-                  <div className="experience-post-heading">
-                    <h3>{experience.role}</h3>
-                    {experience.company && <p className="experience-post-company">{experience.company}</p>}
-                    {[experience.year, experience.location].filter(Boolean).length > 0 && (
-                      <p className="experience-post-meta">{[experience.year, experience.location].filter(Boolean).join(" · ")}</p>
-                    )}
-                  </div>
-                </header>
-                {experience.desc && <ExperiencePostDescription text={experience.desc} />}
+                <div className="experience-post-content">
+                  <header className="experience-post-header">
+                    <span aria-hidden="true" className="experience-post-icon"><Briefcase size={20} /></span>
+                    <div className="experience-post-heading">
+                      <h3>{experience.role}</h3>
+                      {experience.company && <p className="experience-post-company">{experience.company}</p>}
+                      {[experience.year, experience.location].filter(Boolean).length > 0 && (
+                        <p className="experience-post-meta">{[experience.year, experience.location].filter(Boolean).join(" · ")}</p>
+                      )}
+                    </div>
+                  </header>
+                  {experience.desc && <ExperiencePostDescription text={experience.desc} />}
+                </div>
                 {experience.image && (
                   <img alt={`${experience.role} experience`} className="experience-post-image" loading="lazy" src={experience.image} />
                 )}
