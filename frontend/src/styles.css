@@ -4716,7 +4716,7 @@ html[data-portfolio-theme] .portfolio-home .about-panel {
 
 html[data-portfolio-theme="light"] body {
   background:
-    linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.55)),
+    linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.18)),
     url("/portfolio-background.png") center / cover fixed,
     #F9FBFA;
 }
@@ -4758,9 +4758,14 @@ html[data-portfolio-theme="dark"] body {
 .portfolio-home #projects .project-links a { min-height: 22px; font-size: 9px; }
 
 .portfolio-home #certificates .project-grid { grid-auto-rows: 1fr; }
+.portfolio-home #certificates .project-grid {
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+
 .portfolio-home #certificates .project-card {
   display: flex;
-  min-height: 182px;
+  min-height: 194px;
   flex-direction: column;
 }
 .portfolio-home #certificates .project-card-main {
@@ -4769,8 +4774,8 @@ html[data-portfolio-theme="dark"] body {
   flex-direction: column;
 }
 .portfolio-home #certificates .project-image-wrap {
-  height: 96px;
-  flex: 0 0 96px;
+  height: 104px;
+  flex: 0 0 104px;
 }
 .portfolio-home #certificates .project-content { flex: 1 1 auto; padding: 8px 10px; }
 .portfolio-home #certificates .project-content h3 { font-size: 13px; line-height: 1.35; }
@@ -4858,9 +4863,10 @@ html[data-portfolio-theme] .portfolio-home .experience-post-card {
 }
 
 .portfolio-home #experience .experience-post-image {
-  height: 48px;
-  max-height: 48px;
+  height: 104px;
+  max-height: 104px;
   object-fit: cover;
+  background: var(--home-soft);
 }
 
 html[data-portfolio-theme] .portfolio-home .contact-section {
@@ -4876,7 +4882,7 @@ html[data-portfolio-theme] .portfolio-home .contact-section {
 
 html[data-portfolio-theme] .portfolio-home .contact-details {
   width: min(100%, 520px);
-  margin-inline: auto;
+  margin-inline: 0 auto;
   padding: 16px;
   border: 1px solid var(--home-border);
   border-radius: 16px;
@@ -4896,5 +4902,130 @@ html[data-portfolio-theme] .portfolio-home .contact-location {
 @media (max-width: 620px) {
   .portfolio-home #experience .experience-post-feed {
     grid-template-columns: 1fr;
+  }
+}
+
+.portfolio-home {
+  width: min(858px, calc(100% - 32px));
+}
+
+html[data-container-mode="boxed"] .portfolio-home {
+  width: min(858px, calc(100% - 32px));
+}
+
+.portfolio-home .portfolio-nav {
+  width: min(858px, calc(100% - 24px));
+}
+
+html[data-container-mode="boxed"] .portfolio-home .portfolio-nav {
+  width: min(858px, calc(100% - 24px));
+}
+
+.portfolio-nav-links,
+.portfolio-nav-actions {
+  gap: 1.5px;
+}
+
+.portfolio-home .portfolio-nav {
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+.portfolio-nav-links {
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.portfolio-nav-actions {
+  margin-left: 0;
+}
+
+.portfolio-home .section-heading h2,
+.portfolio-home .custom-section h2 {
+  font-size: clamp(20px, 2.7vw, 28px);
+}
+
+.portfolio-home .about-heading h2 {
+  font-size: clamp(21px, 2.8vw, 28px);
+}
+
+.portfolio-home .summary-heading h2,
+.portfolio-home .contact-box-title {
+  font-size: 18px;
+}
+
+.portfolio-home .projects-section,
+.portfolio-home .skills-section {
+  padding-top: 34px;
+}
+
+.portfolio-home .github-activity-section {
+  padding-top: 24px;
+  padding-bottom: 16px;
+}
+
+.portfolio-home .portfolio-intro-grid {
+  gap: 24px;
+}
+
+.portfolio-home .section-heading {
+  margin-bottom: 14px;
+}
+
+.portfolio-home #experience + #contact {
+  margin-top: 20px;
+}
+
+.portfolio-home #contact + #certificates {
+  padding-top: 34px;
+}
+
+.portfolio-home .contact-box-title {
+  margin: 0;
+  color: var(--home-copy);
+  line-height: 1.35;
+}
+
+@media (max-width: 620px) {
+  .portfolio-home,
+  html[data-container-mode="boxed"] .portfolio-home {
+    width: calc(100% - 30px);
+  }
+
+  .portfolio-home .portfolio-nav,
+  html[data-container-mode="boxed"] .portfolio-home .portfolio-nav {
+    width: calc(100% - 26px);
+  }
+
+  .portfolio-home .projects-section,
+  .portfolio-home .skills-section {
+    padding-top: 24px;
+  }
+
+  .portfolio-home .github-activity-section {
+    padding-top: 18px;
+    padding-bottom: 12px;
+  }
+
+  .portfolio-home .portfolio-intro-grid {
+    gap: 18px;
+  }
+
+  .portfolio-home .section-heading {
+    margin-bottom: 11px;
+  }
+
+  .portfolio-home #experience + #contact {
+    margin-top: 16px;
+  }
+
+  .portfolio-home #contact + #certificates {
+    padding-top: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .portfolio-nav-links {
+    justify-content: flex-start;
   }
 }
