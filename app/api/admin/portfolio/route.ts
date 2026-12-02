@@ -66,11 +66,11 @@ export async function PUT(request: NextRequest) {
     const previousText = JSON.stringify(previous.content);
     const nextText = JSON.stringify(content);
     const previousKeys = new Set(
-      [...previousText.matchAll(/\/api\/media\/([a-f0-9]{32}\.(?:png|jpg|jpeg|webp|gif|mp4|webm))/gi)]
+      [...previousText.matchAll(/\/api\/media\/([a-f0-9]{32}\.(?:png|jpg|jpeg|webp|gif|mp4|webm|pdf))/gi)]
         .map((matchItem) => matchItem[1]),
     );
     const nextKeys = new Set(
-      [...nextText.matchAll(/\/api\/media\/([a-f0-9]{32}\.(?:png|jpg|jpeg|webp|gif|mp4|webm))/gi)]
+      [...nextText.matchAll(/\/api\/media\/([a-f0-9]{32}\.(?:png|jpg|jpeg|webp|gif|mp4|webm|pdf))/gi)]
         .map((matchItem) => matchItem[1]),
     );
     for (const key of previousKeys) {

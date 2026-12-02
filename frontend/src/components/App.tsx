@@ -7,6 +7,7 @@ import {
   Briefcase,
   Check,
   Code2,
+  Download,
   ExternalLink,
   Figma,
   Facebook,
@@ -817,7 +818,6 @@ function App() {
               : <span aria-label={`${profile.profileName} profile photo`} className="profile-avatar-fallback">
                 {profile.profileName.slice(0, 1).toUpperCase()}
               </span>}
-            <span aria-label="Available for work" className="profile-online-indicator" />
           </div>
           {profile.location && (
             <p className="profile-location"><MapPin size={13} /> {profile.location}</p>
@@ -841,6 +841,11 @@ function App() {
             <a className="hero-secondary-action" href="#contact">
               {portfolio.hero.contactButton || "Contact me"}
             </a>
+            {profile.cvUrl && (
+              <a className="hero-secondary-action" download="cv.pdf" href={profile.cvUrl}>
+                <Download aria-hidden="true" size={16} /> Download CV
+              </a>
+            )}
           </div>
         </div>
       </section>

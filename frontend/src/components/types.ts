@@ -159,6 +159,7 @@ export type PortfolioContent = {
     profileRole: string;
     location: string;
     photo: string;
+    cvUrl?: string;
     coverPhoto?: string;
     coverPhotoZoom?: number;
     coverPhotoX?: number;
