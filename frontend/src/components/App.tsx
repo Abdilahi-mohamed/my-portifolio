@@ -16,7 +16,6 @@ import {
   Layers3,
   Linkedin,
   Instagram,
-  Mail,
   MapPin,
   MessageCircle,
   Monitor,
@@ -1065,14 +1064,7 @@ function App() {
         )}
       </section>
 
-      <section aria-labelledby="contact-title" className="contact-section" id="contact">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">{portfolio.contact.label || "CONNECT"}</p>
-            <h2 id="contact-title">{portfolio.contact.title || portfolio.contact.socialTitle}</h2>
-            {portfolio.contact.description && <div className="section-description rich-section-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(portfolio.contact.description) }} />}
-          </div>
-        </div>
+      <section aria-label="Contact" className="contact-section" id="contact">
         <div className="contact-grid">
           <div className="contact-details">
             {portfolio.contact.availabilityTitle && (
@@ -1087,19 +1079,8 @@ function App() {
             {portfolio.contact.location && (
               <p className="contact-location"><MapPin size={16} /> {portfolio.contact.location}</p>
             )}
-            {(portfolio.contact.email || socials.length > 0) && (
+            {socials.length > 0 && (
               <div aria-label={portfolio.contact.socialTitle || "Social profiles"} className="socials-grid" id="socials">
-                {portfolio.contact.email && (
-                  <a
-                    aria-label={`Email ${portfolio.contact.email}`}
-                    className="social-card"
-                    href={`mailto:${portfolio.contact.email}`}
-                    key="contact-email"
-                    title="Email"
-                  >
-                    <span className="social-icon social-icon-email"><Mail aria-hidden="true" size={19} /></span>
-                  </a>
-                )}
                 {socials.map((social) => {
                   const url = social.url ?? "";
                   const icon = socialIconForUrl(url) ?? social.icon;
