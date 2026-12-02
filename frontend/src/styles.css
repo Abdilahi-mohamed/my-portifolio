@@ -4534,6 +4534,49 @@ html[data-portfolio-theme] .portfolio-home .experience-post-card {
   }
 }
 
+.portfolio-home .project-grid,
+.portfolio-home .experience-post-feed {
+  width: min(100%, 720px);
+  margin-inline: auto;
+}
+
+.portfolio-home .experience-post-feed {
+  gap: 12px;
+}
+
+html[data-portfolio-theme] .portfolio-home .experience-post-card {
+  padding: 10px;
+}
+
+html[data-portfolio-theme] .portfolio-home .contact-details {
+  width: min(100%, 520px);
+  padding: 18px;
+}
+
+.portfolio-home #experience + #contact {
+  margin-top: 40px;
+}
+
+html[data-container-mode="boxed"] .portfolio-home {
+  width: min(900px, calc(100% - 32px));
+  padding-inline: 24px;
+}
+
+@media (max-width: 620px) {
+  .portfolio-home .project-grid,
+  .portfolio-home .experience-post-feed {
+    width: 100%;
+  }
+
+  .portfolio-home #experience + #contact {
+    margin-top: 28px;
+  }
+
+  html[data-container-mode="boxed"] .portfolio-home {
+    padding-inline: 10px;
+  }
+}
+
 .portfolio-home #experience + #contact {
   margin-top: 4px;
 }
