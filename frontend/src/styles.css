@@ -5256,3 +5256,18 @@ html[data-container-mode] .portfolio-home .portfolio-nav {
   }
   .portfolio-nav-actions { margin-left: 0; }
 }
+
+@media (min-width: 621px) {
+  .portfolio-home,
+  html[data-container-mode] .portfolio-home,
+  html[data-container-mode="boxed"] .portfolio-home {
+    width: min(720px, calc(100% - 32px));
+    padding-inline: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  html[data-container-mode="boxed"] .portfolio-home {
+    padding-inline: 0;
+  }
+}
