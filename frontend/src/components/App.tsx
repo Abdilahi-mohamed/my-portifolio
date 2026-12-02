@@ -56,14 +56,9 @@ type Project = PortfolioContent["projectsSection"]["projects"][number];
 type Certificate = PortfolioContent["certificates"][number];
 type Experience = PortfolioContent["experience"][number];
 type AccentTheme = "aurora" | "emerald" | "gold";
-type ContainerMode = "compact" | "boxed";
 
 function isAccentTheme(value: string | null): value is AccentTheme {
   return value === "aurora" || value === "emerald" || value === "gold";
-}
-
-function isContainerMode(value: string | null): value is ContainerMode {
-  return value === "compact" || value === "boxed";
 }
 
 function projectMedia(project: Project): { type: "image" | "video"; url: string }[] {
@@ -572,7 +567,6 @@ function App() {
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [darkMode, setDarkMode] = useState(false);
   const [accentTheme, setAccentTheme] = useState<AccentTheme>("aurora");
-  const [containerMode, setContainerMode] = useState<ContainerMode>("compact");
   const [themeReady, setThemeReady] = useState(false);
   const [activeSection, setActiveSection] = useState("about");
 
@@ -582,8 +576,6 @@ function App() {
       if (savedTheme !== null) setDarkMode(savedTheme === "dark");
       const savedAccentTheme = window.localStorage.getItem("portfolio-accent-theme");
       if (isAccentTheme(savedAccentTheme)) setAccentTheme(savedAccentTheme);
-      const savedContainerMode = window.localStorage.getItem("portfolio-container-mode");
-      if (isContainerMode(savedContainerMode)) setContainerMode(savedContainerMode);
     } catch {
       setToast({
         title: "Theme preference could not be loaded",
@@ -598,15 +590,15 @@ function App() {
     const root = document.documentElement;
     root.dataset.portfolioTheme = darkMode ? "dark" : "light";
     root.dataset.accentTheme = accentTheme;
-    root.dataset.containerMode = containerMode;
+    root.dataset.containerMode = "boxed";
     try {
       window.localStorage.setItem("portfolio-theme", darkMode ? "dark" : "light");
       window.localStorage.setItem("portfolio-accent-theme", accentTheme);
-      window.localStorage.setItem("portfolio-container-mode", containerMode);
+      window.localStorage.removeItem("portfolio-container-mode");
     } catch {
       setToast({
         title: "Display preferences could not be saved",
-        detail: "Your selected colors and layout will reset when you leave this page.",
+        detail: "Your selected colors will reset when you leave this page.",
       });
     }
     return () => {
@@ -614,7 +606,7 @@ function App() {
       delete root.dataset.accentTheme;
       delete root.dataset.containerMode;
     };
-  }, [accentTheme, containerMode, darkMode, themeReady]);
+  }, [accentTheme, darkMode, themeReady]);
 
   useEffect(() => {
     if (!portfolio || !("IntersectionObserver" in window)) return;
@@ -1151,15 +1143,6 @@ function App() {
             type="button"
           >
             {darkMode ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-          <button
-            aria-label={containerMode === "boxed" ? "Use compact container" : "Use boxed frame"}
-            aria-pressed={containerMode === "boxed"}
-            onClick={() => setContainerMode((mode) => mode === "compact" ? "boxed" : "compact")}
-            title={containerMode === "boxed" ? "Use compact container" : "Use boxed frame"}
-            type="button"
-          >
-            <Layers3 size={16} />
           </button>
           <a className="portfolio-nav-hire" href="#contact">Hire me <ArrowUpRight size={15} /></a>
         </div>
