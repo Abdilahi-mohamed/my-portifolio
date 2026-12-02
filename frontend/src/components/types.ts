@@ -5,6 +5,7 @@ export type IconName =
   | "Javascript"
   | "Typescript"
   | "React"
+  | "ReactNative"
   | "Nextjs"
   | "Firebase"
   | "Supabase"
