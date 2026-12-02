@@ -3694,6 +3694,14 @@ html[data-accent-theme="gold"] .portfolio-home .portfolio-nav { background: #0B1
   font-weight: 800;
 }
 
+.portfolio-nav-brand > img {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .portfolio-nav-brand strong { font-size: 14px; }
 .portfolio-nav-links { justify-content: center; gap: clamp(8px, 1.8vw, 22px); }
 .portfolio-nav-links a { color: rgb(255 255 255 / 0.82); font-size: 12px; font-weight: 550; }
@@ -4295,6 +4303,35 @@ html[data-portfolio-theme="light"] .portfolio-home::before {
   color: #171717;
   background: var(--home-accent);
   box-shadow: 0 4px 14px rgb(251 191 36 / 0.2);
+}
+
+.portfolio-nav-links a::after {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 8px);
+  left: 50%;
+  padding: 5px 8px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 7px;
+  color: #FFFFFF;
+  background: #171717;
+  content: attr(data-tooltip);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -3px);
+  transition: opacity 140ms ease, transform 140ms ease;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.portfolio-nav-links a:hover::after,
+.portfolio-nav-links a:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  visibility: visible;
 }
 
 .portfolio-home #projects .project-grid,
@@ -5099,7 +5136,8 @@ html[data-portfolio-theme] .portfolio-home .skill-chip {
     "avatar name"
     "avatar location"
     "avatar description"
-    "avatar actions";
+    "avatar ."
+    "actions actions";
   align-items: start;
   justify-items: start;
   gap: 8px 24px;
@@ -5160,7 +5198,8 @@ html[data-portfolio-theme] .portfolio-home .skill-chip {
 
 .portfolio-home #profile .profile-actions {
   grid-area: actions;
-  justify-content: flex-start;
+  width: 100%;
+  justify-content: center;
 }
 
 @media (max-width: 620px) {
@@ -5194,4 +5233,52 @@ html[data-portfolio-theme] .portfolio-home .skill-chip {
   .portfolio-home #profile .profile-name h1 {
     font-size: 20px;
   }
+}
+
+.portfolio-home .portfolio-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-content: initial;
+  gap: 8px;
+}
+
+.portfolio-nav-brand { justify-self: start; }
+
+.portfolio-nav-links {
+  min-width: 0;
+  justify-self: center;
+  gap: 6px;
+  overflow: visible;
+}
+
+.portfolio-nav-links a {
+  position: relative;
+  width: 36px;
+  min-height: 36px;
+  flex: 0 0 36px;
+  padding: 0;
+}
+
+.portfolio-nav-actions { justify-self: end; }
+
+@media (max-width: 560px) {
+  .portfolio-home .portfolio-nav {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand actions"
+      "links links";
+  }
+
+  .portfolio-nav-brand { grid-area: brand; }
+  .portfolio-nav-links {
+    grid-area: links;
+    width: 100%;
+    justify-content: center;
+    overflow: visible;
+  }
+  .portfolio-nav-links a::after {
+    top: auto;
+    bottom: calc(100% + 8px);
+  }
+  .portfolio-nav-actions { grid-area: actions; }
 }
