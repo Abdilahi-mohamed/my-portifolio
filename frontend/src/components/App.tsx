@@ -1120,9 +1120,9 @@ function App() {
         <nav aria-label="Main navigation" className="portfolio-nav-links">
           <a aria-label="About" aria-current={activeSection === "about" ? "location" : undefined} data-tooltip="About" href="#about" onClick={() => setActiveSection("about")}><UserRound aria-hidden="true" size={21} /></a>
           <a aria-label="Projects" aria-current={activeSection === "projects" ? "location" : undefined} data-tooltip="Projects" href="#projects" onClick={() => setActiveSection("projects")}><FolderKanban aria-hidden="true" size={21} /></a>
-          <a aria-label="Experience" aria-current={activeSection === "experience" ? "location" : undefined} data-tooltip="Experience" href="#experience" onClick={() => setActiveSection("experience")}><Briefcase aria-hidden="true" size={21} /></a>
           <a aria-label="Skills" aria-current={activeSection === "skills" ? "location" : undefined} data-tooltip="Skills" href="#skills" onClick={() => setActiveSection("skills")}><Code2 aria-hidden="true" size={21} /></a>
           <a aria-label="Certificates" aria-current={activeSection === "certificates" ? "location" : undefined} data-tooltip="Certificates" href="#certificates" onClick={() => setActiveSection("certificates")}><Award aria-hidden="true" size={21} /></a>
+          <a aria-label="Experience" aria-current={activeSection === "experience" ? "location" : undefined} data-tooltip="Experience" href="#experience" onClick={() => setActiveSection("experience")}><Briefcase aria-hidden="true" size={21} /></a>
           <a aria-label="Contact Me" aria-current={activeSection === "contact" ? "location" : undefined} data-tooltip="Contact Me" href="#contact" onClick={() => setActiveSection("contact")}><MessageCircle aria-hidden="true" size={21} /></a>
         </nav>
         <div className="portfolio-nav-actions">

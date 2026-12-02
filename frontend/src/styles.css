@@ -5393,6 +5393,18 @@ html[data-portfolio-theme="dark"] .portfolio-home .profile-remote-status {
   color: #60A5FA;
 }
 
+html[data-portfolio-theme="dark"] .portfolio-home .hero-secondary-action {
+  border-color: #3B82F6;
+  color: #FFFFFF;
+  background: #2563EB;
+}
+
+html[data-portfolio-theme="dark"] .portfolio-home .hero-secondary-action:hover {
+  border-color: #60A5FA;
+  color: #FFFFFF;
+  background: #1D4ED8;
+}
+
 .portfolio-home .section-heading {
   align-items: flex-start;
   justify-content: space-between;
