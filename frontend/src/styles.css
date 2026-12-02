@@ -4716,18 +4716,16 @@ html[data-portfolio-theme] .portfolio-home .about-panel {
 
 html[data-portfolio-theme="light"] body {
   background:
-    radial-gradient(ellipse 36rem 48rem at 0% 42%, rgb(59 130 246 / 0.06), transparent 76%),
-    radial-gradient(ellipse 36rem 48rem at 100% 62%, rgb(99 102 241 / 0.045), transparent 76%),
+    linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.55)),
+    url("/portfolio-background.png") center / cover fixed,
     #F9FBFA;
-  background-attachment: fixed;
 }
 
 html[data-portfolio-theme="dark"] body {
   background:
-    radial-gradient(ellipse 40rem 52rem at 0% 42%, rgb(59 130 246 / 0.2), transparent 76%),
-    radial-gradient(ellipse 40rem 52rem at 100% 62%, rgb(99 102 241 / 0.17), transparent 76%),
+    linear-gradient(rgb(7 13 27 / 0.58), rgb(7 13 27 / 0.58)),
+    url("/portfolio-background.png") center / cover fixed,
     #0B1220;
-  background-attachment: fixed;
 }
 
 .portfolio-home #projects .project-grid {
@@ -4845,6 +4843,58 @@ html[data-portfolio-theme] .portfolio-home .experience-post-card {
 
 @media (max-width: 620px) {
   .portfolio-home .experience-post-feed {
+    grid-template-columns: 1fr;
+  }
+}
+
+.portfolio-home #experience .experience-post-feed {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 14px;
+}
+
+.portfolio-home #experience .experience-post-card {
+  min-height: 203px;
+}
+
+.portfolio-home #experience .experience-post-image {
+  height: 48px;
+  max-height: 48px;
+  object-fit: cover;
+}
+
+html[data-portfolio-theme] .portfolio-home .contact-section {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.portfolio-home .contact-section .contact-grid {
+  display: block;
+}
+
+html[data-portfolio-theme] .portfolio-home .contact-details {
+  width: min(100%, 520px);
+  margin-inline: auto;
+  padding: 16px;
+  border: 1px solid var(--home-border);
+  border-radius: 16px;
+  color: var(--home-copy);
+  background: var(--home-panel);
+}
+
+html[data-portfolio-theme] .portfolio-home .availability-card h3 {
+  color: var(--home-copy);
+}
+
+html[data-portfolio-theme] .portfolio-home .availability-card p,
+html[data-portfolio-theme] .portfolio-home .contact-location {
+  color: var(--home-muted);
+}
+
+@media (max-width: 620px) {
+  .portfolio-home #experience .experience-post-feed {
     grid-template-columns: 1fr;
   }
 }
