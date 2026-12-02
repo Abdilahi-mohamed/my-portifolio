@@ -3538,6 +3538,7 @@ html[data-portfolio-theme="light"] .github-activity-fallback { color: #171717; }
 .portfolio-home .contact-section .socials-grid {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 9px;
 }
 
@@ -5211,9 +5212,9 @@ html[data-container-mode] .portfolio-home .portfolio-nav {
 
 .portfolio-nav-links a {
   position: relative;
-  width: 34px;
-  min-height: 34px;
-  flex: 0 0 34px;
+  width: 42px;
+  min-height: 42px;
+  flex: 0 0 42px;
   padding: 0;
 }
 
@@ -5225,9 +5226,9 @@ html[data-container-mode] .portfolio-home .portfolio-nav {
 }
 
 .portfolio-nav-actions > button {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
 }
 
 @media (max-width: 560px) {
@@ -5257,6 +5258,35 @@ html[data-container-mode] .portfolio-home .portfolio-nav {
   .portfolio-nav-actions { margin-left: 0; }
 }
 
+@media (max-width: 560px) {
+  .portfolio-nav-links a {
+    width: 40px;
+    min-height: 40px;
+    flex-basis: 40px;
+  }
+
+  .portfolio-nav-actions > button {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+}
+
+@media (max-width: 380px) {
+  .portfolio-home .portfolio-nav { gap: 2px; padding: 4px; }
+  .portfolio-nav-links { gap: 2px; }
+  .portfolio-nav-links a {
+    width: 36px;
+    min-height: 36px;
+    flex-basis: 36px;
+  }
+  .portfolio-nav-actions > button {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+}
+
 @media (min-width: 621px) {
   .portfolio-home,
   html[data-container-mode] .portfolio-home,
@@ -5270,4 +5300,147 @@ html[data-container-mode] .portfolio-home .portfolio-nav {
   html[data-container-mode="boxed"] .portfolio-home {
     padding-inline: 0;
   }
+}
+
+.portfolio-home .skill-group {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.portfolio-home .skill-category {
+  align-self: start;
+  margin-top: 12px;
+  color: var(--home-muted);
+  font-size: 18px;
+}
+
+.portfolio-home .skill-group .skills-chip-list {
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 10px 12px;
+}
+
+.portfolio-home .skill-chip {
+  min-height: 48px;
+  gap: 9px;
+  padding: 8px 18px 8px 12px;
+  font-size: 18px;
+}
+
+html[data-portfolio-theme] .portfolio-home .skill-chip {
+  min-height: 48px;
+  padding: 8px 18px 8px 12px;
+  border-radius: 999px;
+  font-size: 18px;
+}
+
+.portfolio-home .skill-chip-icon {
+  width: 20px;
+  height: 20px;
+  flex-basis: 20px;
+}
+
+.portfolio-home .skill-chip-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.portfolio-home .skill-groups {
+  gap: 24px;
+}
+
+@media (max-width: 620px) {
+  .portfolio-home .skill-group {
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .portfolio-home .skill-group .skills-chip-list {
+    gap: 8px;
+  }
+
+  .portfolio-home .skill-chip {
+    min-height: 44px;
+    padding: 7px 12px 7px 9px;
+    font-size: 15px;
+  }
+
+  html[data-portfolio-theme] .portfolio-home .skill-chip {
+    min-height: 44px;
+    padding: 7px 12px 7px 9px;
+    font-size: 15px;
+  }
+
+  .portfolio-home .skill-chip-icon {
+    width: 18px;
+    height: 18px;
+    flex-basis: 18px;
+  }
+
+  .portfolio-home .skill-chip-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.portfolio-home .section-heading {
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.portfolio-home .section-heading > div {
+  min-width: 0;
+  text-align: left;
+}
+
+.portfolio-home .section-heading h2 {
+  font-size: 26px;
+  letter-spacing: -.03em;
+  text-align: left;
+}
+
+.portfolio-home .section-description {
+  margin: 8px 0 0;
+  text-align: left;
+}
+
+.portfolio-home .about-heading {
+  align-self: stretch;
+  justify-items: start;
+  text-align: left;
+}
+
+.portfolio-home .about-heading h2 {
+  font-size: 24px;
+  text-align: left;
+}
+
+.portfolio-home .summary-heading {
+  align-self: stretch;
+  text-align: left;
+}
+
+.portfolio-home .summary-heading h2 {
+  font-size: 18px;
+  text-align: left;
+}
+
+.portfolio-home .contact-box-title {
+  width: 100%;
+  font-size: 24px;
+  text-align: left;
+}
+
+@media (max-width: 620px) {
+  .portfolio-home .section-heading h2 {
+    font-size: 23px;
+  }
+}
+
+html[data-portfolio-theme] .portfolio-home .contact-details {
+  width: 100%;
 }

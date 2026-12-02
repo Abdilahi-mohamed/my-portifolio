@@ -6,8 +6,8 @@ export const metadata: Metadata = {
   title: "ABdilahi Portfolio",
   description: "Full-stack developer portfolio.",
   icons: {
-    icon: "/favicon.png",
-    apple: "/favicon.png",
+    icon: "/api/profile-icon",
+    apple: "/api/profile-icon",
   },
 };
 
