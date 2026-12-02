@@ -4898,3 +4898,108 @@ html[data-portfolio-theme] .portfolio-home .contact-location {
     grid-template-columns: 1fr;
   }
 }
+
+.portfolio-home {
+  width: min(858px, calc(100% - 32px));
+}
+
+html[data-container-mode="boxed"] .portfolio-home {
+  width: min(858px, calc(100% - 32px));
+}
+
+.portfolio-home .portfolio-nav {
+  width: min(858px, calc(100% - 24px));
+}
+
+html[data-container-mode="boxed"] .portfolio-home .portfolio-nav {
+  width: min(858px, calc(100% - 24px));
+}
+
+.portfolio-nav-links,
+.portfolio-nav-actions {
+  gap: 1.5px;
+}
+
+.portfolio-home .section-heading h2,
+.portfolio-home .custom-section h2 {
+  font-size: clamp(20px, 2.7vw, 28px);
+}
+
+.portfolio-home .about-heading h2 {
+  font-size: clamp(21px, 2.8vw, 28px);
+}
+
+.portfolio-home .summary-heading h2,
+.portfolio-home .contact-box-title {
+  font-size: 18px;
+}
+
+.portfolio-home .projects-section,
+.portfolio-home .skills-section {
+  padding-top: 34px;
+}
+
+.portfolio-home .github-activity-section {
+  padding-top: 24px;
+  padding-bottom: 16px;
+}
+
+.portfolio-home .portfolio-intro-grid {
+  gap: 24px;
+}
+
+.portfolio-home .section-heading {
+  margin-bottom: 14px;
+}
+
+.portfolio-home #experience + #contact {
+  margin-top: 20px;
+}
+
+.portfolio-home #contact + #certificates {
+  padding-top: 34px;
+}
+
+.portfolio-home .contact-box-title {
+  margin: 0;
+  color: var(--home-copy);
+  line-height: 1.35;
+}
+
+@media (max-width: 620px) {
+  .portfolio-home,
+  html[data-container-mode="boxed"] .portfolio-home {
+    width: calc(100% - 30px);
+  }
+
+  .portfolio-home .portfolio-nav,
+  html[data-container-mode="boxed"] .portfolio-home .portfolio-nav {
+    width: calc(100% - 26px);
+  }
+
+  .portfolio-home .projects-section,
+  .portfolio-home .skills-section {
+    padding-top: 24px;
+  }
+
+  .portfolio-home .github-activity-section {
+    padding-top: 18px;
+    padding-bottom: 12px;
+  }
+
+  .portfolio-home .portfolio-intro-grid {
+    gap: 18px;
+  }
+
+  .portfolio-home .section-heading {
+    margin-bottom: 11px;
+  }
+
+  .portfolio-home #experience + #contact {
+    margin-top: 16px;
+  }
+
+  .portfolio-home #contact + #certificates {
+    padding-top: 24px;
+  }
+}

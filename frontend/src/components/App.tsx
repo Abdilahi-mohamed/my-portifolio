@@ -242,7 +242,6 @@ function GitHubActivity() {
     <section aria-labelledby="github-activity-title" className="github-activity-section" id="github-activity">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">CONTRIBUTIONS</p>
           <h2 id="github-activity-title">GitHub Activity</h2>
         </div>
       </div>
@@ -839,7 +838,6 @@ function App() {
       <div className="portfolio-intro-grid">
         <section aria-labelledby="about-title" className="about-panel" id="about">
           <div className="about-heading">
-            <p className="eyebrow">{profile.label || "ABOUT ME"}</p>
             <h2 id="about-title">{profile.bioTitle || "Who I am"}</h2>
           </div>
           <div className="about-rich-text" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(profile.bio || profile.profileDescription) }} />
@@ -852,7 +850,6 @@ function App() {
 
         <section aria-labelledby="summary-title" className="summary-section">
           <div className="summary-heading">
-            <p className="eyebrow">{profile.snapshotLabel || "PORTFOLIO SNAPSHOT"}</p>
             <h2 id="summary-title">{profile.snapshotTitle || "At a glance"}</h2>
           </div>
           <div className="summary-grid">
@@ -888,7 +885,6 @@ function App() {
       <section aria-labelledby="projects-title" className="projects-section" id="projects">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">{portfolio.projectsSection.label}</p>
             <h2 id="projects-title">{portfolio.projectsSection.title}</h2>
             {portfolio.projectsSection.description && <div className="section-description rich-section-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(portfolio.projectsSection.description) }} />}
           </div>
@@ -950,7 +946,6 @@ function App() {
       <section aria-labelledby="skills-title" className="skills-section" id="skills">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">TECH STACK</p>
             <h2 id="skills-title">Tech Stack</h2>
             {portfolio.skillsSection.description && <div className="section-description rich-section-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(portfolio.skillsSection.description) }} />}
           </div>
@@ -985,7 +980,6 @@ function App() {
       <section aria-labelledby="certificates-title" className="projects-section" id="certificates">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">CERTIFICATES</p>
             <h2 id="certificates-title">Certificates</h2>
           </div>
         </div>
@@ -1033,7 +1027,6 @@ function App() {
       <section aria-labelledby="experience-title" className="projects-section" id="experience">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">EXPERIENCE</p>
             <h2 id="experience-title">Experiences</h2>
           </div>
           <span className="project-count">{portfolio.experience.length.toString().padStart(2, "0")}</span>
@@ -1064,9 +1057,10 @@ function App() {
         )}
       </section>
 
-      <section aria-label="Contact" className="contact-section" id="contact">
+      <section aria-labelledby="contact-box-title" className="contact-section" id="contact">
         <div className="contact-grid">
           <div className="contact-details">
+            <h2 className="contact-box-title" id="contact-box-title">Contact Me</h2>
             {portfolio.contact.availabilityTitle && (
               <article className="availability-card">
                 <span className="availability-indicator" />
@@ -1080,7 +1074,7 @@ function App() {
               <p className="contact-location"><MapPin size={16} /> {portfolio.contact.location}</p>
             )}
             {socials.length > 0 && (
-              <div aria-label={portfolio.contact.socialTitle || "Social profiles"} className="socials-grid" id="socials">
+              <div aria-label="Contact Me social profiles" className="socials-grid" id="socials">
                 {socials.map((social) => {
                   const url = social.url ?? "";
                   const icon = socialIconForUrl(url) ?? social.icon;
@@ -1114,7 +1108,7 @@ function App() {
           <a aria-current={activeSection === "experience" ? "location" : undefined} href="#experience" onClick={() => setActiveSection("experience")}>Experience</a>
           <a aria-current={activeSection === "skills" ? "location" : undefined} href="#skills" onClick={() => setActiveSection("skills")}>Skills</a>
           <a aria-current={activeSection === "certificates" ? "location" : undefined} href="#certificates" onClick={() => setActiveSection("certificates")}>Certificates</a>
-          <a aria-current={activeSection === "contact" ? "location" : undefined} href="#contact" onClick={() => setActiveSection("contact")}>Contact me</a>
+          <a aria-current={activeSection === "contact" ? "location" : undefined} href="#contact" onClick={() => setActiveSection("contact")}>Contact Me</a>
         </nav>
         <div className="portfolio-nav-actions">
           <button
