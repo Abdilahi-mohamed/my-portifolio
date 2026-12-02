@@ -4534,6 +4534,24 @@ html[data-portfolio-theme] .portfolio-home .experience-post-card {
   }
 }
 
+.portfolio-home {
+  width: min(860px, calc(100% - 32px));
+}
+
+.portfolio-home .portfolio-nav {
+  width: min(860px, calc(100% - 32px));
+}
+
+@media (max-width: 620px) {
+  .portfolio-home {
+    width: calc(100% - 28px);
+  }
+
+  .portfolio-home .portfolio-nav {
+    width: calc(100% - 24px);
+  }
+}
+
 .portfolio-home .project-grid,
 .portfolio-home .experience-post-feed {
   width: min(100%, 720px);
@@ -4558,7 +4576,7 @@ html[data-portfolio-theme] .portfolio-home .contact-details {
 }
 
 html[data-container-mode="boxed"] .portfolio-home {
-  width: min(900px, calc(100% - 32px));
+  width: min(860px, calc(100% - 32px));
   padding-inline: 24px;
 }
 
