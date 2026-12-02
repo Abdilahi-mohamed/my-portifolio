@@ -820,21 +820,15 @@ function App() {
                 {profile.profileName.slice(0, 1).toUpperCase()}
               </span>}
           </div>
-          {profile.location && (
-            <p className="profile-location"><MapPin size={13} /> {profile.location}</p>
-          )}
           <div className="profile-name">
             <div className="profile-name-row">
               <h1>{profile.profileName}</h1>
             </div>
-            {profile.profileRole && <p>{profile.profileRole}</p>}
+            <p className="profile-role-line">
+              <span>{profile.profileRole || "Full-stack Developer"}</span>
+              <span className="profile-remote-status">Ready for remote works</span>
+            </p>
           </div>
-          {(profile.title || profile.profileDescription) && (
-            <div
-              className="hero-description"
-              dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(profile.title || profile.profileDescription) }}
-            />
-          )}
           <div className="profile-actions">
             <a className="hero-primary-action" href="#projects">
               {portfolio.hero.projectsButton || "View projects"} <ArrowUpRight size={16} />
@@ -1124,12 +1118,12 @@ function App() {
 
       <header className="portfolio-nav">
         <nav aria-label="Main navigation" className="portfolio-nav-links">
-          <a aria-label="About" aria-current={activeSection === "about" ? "location" : undefined} data-tooltip="About" href="#about" onClick={() => setActiveSection("about")}><UserRound aria-hidden="true" size={19} /></a>
-          <a aria-label="Projects" aria-current={activeSection === "projects" ? "location" : undefined} data-tooltip="Projects" href="#projects" onClick={() => setActiveSection("projects")}><FolderKanban aria-hidden="true" size={19} /></a>
-          <a aria-label="Experience" aria-current={activeSection === "experience" ? "location" : undefined} data-tooltip="Experience" href="#experience" onClick={() => setActiveSection("experience")}><Briefcase aria-hidden="true" size={19} /></a>
-          <a aria-label="Skills" aria-current={activeSection === "skills" ? "location" : undefined} data-tooltip="Skills" href="#skills" onClick={() => setActiveSection("skills")}><Code2 aria-hidden="true" size={19} /></a>
-          <a aria-label="Certificates" aria-current={activeSection === "certificates" ? "location" : undefined} data-tooltip="Certificates" href="#certificates" onClick={() => setActiveSection("certificates")}><Award aria-hidden="true" size={19} /></a>
-          <a aria-label="Contact Me" aria-current={activeSection === "contact" ? "location" : undefined} data-tooltip="Contact Me" href="#contact" onClick={() => setActiveSection("contact")}><MessageCircle aria-hidden="true" size={19} /></a>
+          <a aria-label="About" aria-current={activeSection === "about" ? "location" : undefined} data-tooltip="About" href="#about" onClick={() => setActiveSection("about")}><UserRound aria-hidden="true" size={21} /></a>
+          <a aria-label="Projects" aria-current={activeSection === "projects" ? "location" : undefined} data-tooltip="Projects" href="#projects" onClick={() => setActiveSection("projects")}><FolderKanban aria-hidden="true" size={21} /></a>
+          <a aria-label="Experience" aria-current={activeSection === "experience" ? "location" : undefined} data-tooltip="Experience" href="#experience" onClick={() => setActiveSection("experience")}><Briefcase aria-hidden="true" size={21} /></a>
+          <a aria-label="Skills" aria-current={activeSection === "skills" ? "location" : undefined} data-tooltip="Skills" href="#skills" onClick={() => setActiveSection("skills")}><Code2 aria-hidden="true" size={21} /></a>
+          <a aria-label="Certificates" aria-current={activeSection === "certificates" ? "location" : undefined} data-tooltip="Certificates" href="#certificates" onClick={() => setActiveSection("certificates")}><Award aria-hidden="true" size={21} /></a>
+          <a aria-label="Contact Me" aria-current={activeSection === "contact" ? "location" : undefined} data-tooltip="Contact Me" href="#contact" onClick={() => setActiveSection("contact")}><MessageCircle aria-hidden="true" size={21} /></a>
         </nav>
         <div className="portfolio-nav-actions">
           <button
@@ -1138,7 +1132,7 @@ function App() {
             title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
             type="button"
           >
-            {darkMode ? <Sun size={20} /> : <Moon size={20} />}
+            {darkMode ? <Sun size={22} /> : <Moon size={22} />}
           </button>
         </div>
       </header>
