@@ -26,6 +26,7 @@ import {
   Send,
   Sun,
   Terminal,
+  UserRound,
   X as XIcon,
   Zap,
 } from "lucide-react";
@@ -1123,16 +1124,18 @@ function App() {
 
       <header className="portfolio-nav">
         <a aria-label={`${profile.profileName} home`} className="portfolio-nav-brand" href="#profile">
-          <span aria-hidden="true">AA</span>
+          {profile.photo
+            ? <img alt="" src={profile.photo} />
+            : <span aria-hidden="true">{profile.profileName.slice(0, 1).toUpperCase()}</span>}
           <strong>{profile.profileName.split(" ")[0]}</strong>
         </a>
         <nav aria-label="Main navigation" className="portfolio-nav-links">
-          <a aria-current={activeSection === "about" ? "location" : undefined} href="#about" onClick={() => setActiveSection("about")}>About</a>
-          <a aria-current={activeSection === "projects" ? "location" : undefined} href="#projects" onClick={() => setActiveSection("projects")}>Projects</a>
-          <a aria-current={activeSection === "experience" ? "location" : undefined} href="#experience" onClick={() => setActiveSection("experience")}>Experience</a>
-          <a aria-current={activeSection === "skills" ? "location" : undefined} href="#skills" onClick={() => setActiveSection("skills")}>Skills</a>
-          <a aria-current={activeSection === "certificates" ? "location" : undefined} href="#certificates" onClick={() => setActiveSection("certificates")}>Certificates</a>
-          <a aria-current={activeSection === "contact" ? "location" : undefined} href="#contact" onClick={() => setActiveSection("contact")}>Contact Me</a>
+          <a aria-label="About" aria-current={activeSection === "about" ? "location" : undefined} data-tooltip="About" href="#about" onClick={() => setActiveSection("about")}><UserRound aria-hidden="true" size={17} /></a>
+          <a aria-label="Projects" aria-current={activeSection === "projects" ? "location" : undefined} data-tooltip="Projects" href="#projects" onClick={() => setActiveSection("projects")}><FolderKanban aria-hidden="true" size={17} /></a>
+          <a aria-label="Experience" aria-current={activeSection === "experience" ? "location" : undefined} data-tooltip="Experience" href="#experience" onClick={() => setActiveSection("experience")}><Briefcase aria-hidden="true" size={17} /></a>
+          <a aria-label="Skills" aria-current={activeSection === "skills" ? "location" : undefined} data-tooltip="Skills" href="#skills" onClick={() => setActiveSection("skills")}><Code2 aria-hidden="true" size={17} /></a>
+          <a aria-label="Certificates" aria-current={activeSection === "certificates" ? "location" : undefined} data-tooltip="Certificates" href="#certificates" onClick={() => setActiveSection("certificates")}><Award aria-hidden="true" size={17} /></a>
+          <a aria-label="Contact Me" aria-current={activeSection === "contact" ? "location" : undefined} data-tooltip="Contact Me" href="#contact" onClick={() => setActiveSection("contact")}><MessageCircle aria-hidden="true" size={17} /></a>
         </nav>
         <div className="portfolio-nav-actions">
           <button
