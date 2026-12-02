@@ -7,6 +7,7 @@ import {
   Briefcase,
   Check,
   Code2,
+  Download,
   ExternalLink,
   Eye,
   EyeOff,
@@ -50,6 +51,7 @@ import {
   saveAdminPortfolio,
   uploadImage,
   uploadProjectMedia,
+  uploadResume,
   type AdminPortfolioSnapshot,
 } from "./adminApi";
 import { subscribeToPortfolioUpdates } from "../api";
@@ -776,6 +778,27 @@ export function AdminDashboard({
     }
   };
 
+  const uploadCv = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.type !== "application/pdf" || file.size > 10 * 1024 * 1024) {
+      setNotice("Choose a PDF file up to 10 MB.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const cvUrl = await uploadResume(file);
+      updateContent((current) => ({
+        ...current,
+        about: { ...current.about, cvUrl },
+      }));
+      setNotice("CV uploaded. Save changes to publish it.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "The CV could not be uploaded.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const updateContact = <K extends keyof PortfolioContent["contact"]>(
     key: K,
     value: PortfolioContent["contact"][K],
@@ -1013,6 +1036,13 @@ export function AdminDashboard({
                 <small className="cms-upload-help">PNG, JPEG, WebP, or GIF · max 8 MB. Upload, then save your changes.</small>
                 <label className="cms-input-label">Image URL<input onChange={(event) => updateContent((current) => ({ ...current, about: { ...current.about, photo: event.target.value } }))} type="text" value={content.about.photo} /></label>
                 {content.about.photo && <button className="cms-quiet-btn cms-remove-photo" onClick={() => updateContent((current) => ({ ...current, about: { ...current.about, photo: "" } }))} type="button"><Trash2 size={13} /> Remove picture</button>}
+              </section>
+
+              <section className="cms-panel" id="profile-cv">
+                <div className="cms-panel-heading"><div><span className="cms-section-index">PROFILE DOCUMENT</span><h2>CV / Resume</h2><p>Upload the PDF visitors can download from your profile.</p></div></div>
+                <label className="cms-input-label">Upload CV<span className="cms-file-choice">Choose CV PDF<input accept="application/pdf,.pdf" onChange={(event) => { void uploadCv(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} type="file" /></span></label>
+                <small className="cms-upload-help">PDF · max 10 MB. Upload, then save your changes.</small>
+                {content.about.cvUrl && <div className="cms-certificate-upload-preview"><span>CV uploaded and ready to publish</span><a className="cms-quiet-btn" download="cv.pdf" href={content.about.cvUrl}><Download size={13} /> Download current CV</a><button className="cms-quiet-btn" onClick={() => updateContent((current) => ({ ...current, about: { ...current.about, cvUrl: "" } }))} type="button"><Trash2 size={13} /> Remove CV</button></div>}
               </section>
 
               <section className="cms-panel cms-section-manager" id="sections">

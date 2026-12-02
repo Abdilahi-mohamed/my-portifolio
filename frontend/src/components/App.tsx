@@ -7,6 +7,7 @@ import {
   Briefcase,
   Check,
   Code2,
+  Download,
   ExternalLink,
   Figma,
   Facebook,
@@ -748,6 +749,16 @@ function App() {
   const profile = portfolio.about;
   const projects = portfolio.projectsSection.projects.filter((project) => project.visible);
   const skills = portfolio.skillsSection.skills;
+  const skillGroups = skills.reduce<Array<{ category: string; skills: typeof skills }>>((groups, skill) => {
+    const category = skill.category?.trim() || "Other";
+    const group = groups.find((item) => item.category === category);
+    if (group) {
+      group.skills.push(skill);
+    } else {
+      groups.push({ category, skills: [skill] });
+    }
+    return groups;
+  }, []);
   const socials = portfolio.contact.socials.filter((social) =>
     !isLinkedInProfile(social) || isValidLinkedInUrl(social.url),
   );
@@ -807,7 +818,6 @@ function App() {
               : <span aria-label={`${profile.profileName} profile photo`} className="profile-avatar-fallback">
                 {profile.profileName.slice(0, 1).toUpperCase()}
               </span>}
-            <span aria-label="Available for work" className="profile-online-indicator" />
           </div>
           {profile.location && (
             <p className="profile-location"><MapPin size={13} /> {profile.location}</p>
@@ -831,6 +841,11 @@ function App() {
             <a className="hero-secondary-action" href="#contact">
               {portfolio.hero.contactButton || "Contact me"}
             </a>
+            {profile.cvUrl && (
+              <a className="hero-secondary-action" download="cv.pdf" href={profile.cvUrl}>
+                <Download aria-hidden="true" size={16} /> Download CV
+              </a>
+            )}
           </div>
         </div>
       </section>
@@ -946,29 +961,36 @@ function App() {
       <section aria-labelledby="skills-title" className="skills-section" id="skills">
         <div className="section-heading">
           <div>
-            <h2 id="skills-title">Tech Stack</h2>
+            <h2 id="skills-title">Skills</h2>
             {portfolio.skillsSection.description && <div className="section-description rich-section-description" dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(portfolio.skillsSection.description) }} />}
           </div>
         </div>
         {skills.length > 0 ? (
-          <div className="skills-chip-list">
-            {skills.map((skill) => {
-              const Icon = icons[skill.icon] ?? ExternalLink;
-              const iconColor = programmingIconColor(skill.icon, skill.color);
-              return (
-                <span className="skill-chip" key={`${skill.category}-${skill.name}`}>
-                  <span aria-hidden="true" className="skill-chip-icon" style={{
-                    color: iconColor,
-                    backgroundColor: programmingIconBackground(skill.icon) ?? "#292524",
-                  }}>
-                    {isProgrammingLanguageIcon(skill.icon)
-                      ? <ProgrammingLanguageIcon name={skill.icon} size={16} color={iconColor} />
-                      : <Icon size={16} strokeWidth={1.8} />}
-                  </span>
-                  <span>{skill.name}</span>
-                </span>
-              );
-            })}
+          <div className="skill-groups">
+            {skillGroups.map(({ category, skills: categorySkills }) => (
+              <div className="skill-group" key={category}>
+                <h3 className="skill-category">{category}</h3>
+                <div className="skills-chip-list">
+                  {categorySkills.map((skill) => {
+                    const Icon = icons[skill.icon] ?? ExternalLink;
+                    const iconColor = programmingIconColor(skill.icon, skill.color);
+                    return (
+                      <span className="skill-chip" key={`${skill.category}-${skill.name}`}>
+                        <span aria-hidden="true" className="skill-chip-icon" style={{
+                          color: iconColor,
+                          backgroundColor: programmingIconBackground(skill.icon) ?? "#292524",
+                        }}>
+                          {isProgrammingLanguageIcon(skill.icon)
+                            ? <ProgrammingLanguageIcon name={skill.icon} size={16} color={iconColor} />
+                            : <Icon size={16} strokeWidth={1.8} />}
+                        </span>
+                        <span>{skill.name}</span>
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         ) : (
           <p className="section-empty">Skills will appear here when added.</p>

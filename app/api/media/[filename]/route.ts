@@ -12,6 +12,7 @@ function contentType(filename: string): string {
   if (/\.gif$/i.test(filename)) return "image/gif";
   if (/\.mp4$/i.test(filename)) return "video/mp4";
   if (/\.webm$/i.test(filename)) return "video/webm";
+  if (/\.pdf$/i.test(filename)) return "application/pdf";
   return "application/octet-stream";
 }
 
@@ -20,7 +21,7 @@ export async function GET(
   context: { params: Promise<{ filename: string }> },
 ) {
   const { filename } = await context.params;
-  if (!/^[a-f0-9]{32}\.(?:png|jpg|jpeg|webp|gif|mp4|webm)$/i.test(filename)) {
+  if (!/^[a-f0-9]{32}\.(?:png|jpg|jpeg|webp|gif|mp4|webm|pdf)$/i.test(filename)) {
     return NextResponse.json({ message: "Media not found." }, { status: 404 });
   }
   try {
@@ -48,6 +49,7 @@ export async function GET(
       "Cache-Control": "public, max-age=31536000, immutable",
       "Accept-Ranges": "bytes",
     });
+    if (/\.pdf$/i.test(filename)) headers.set("Content-Disposition", 'attachment; filename="cv.pdf"');
     if (contentRange) headers.set("Content-Range", contentRange);
     return new NextResponse(new Uint8Array(media), {
       status: contentRange ? 206 : 200,

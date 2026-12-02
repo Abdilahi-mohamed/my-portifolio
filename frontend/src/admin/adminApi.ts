@@ -206,3 +206,7 @@ export async function uploadImage(file: File): Promise<string> {
 export async function uploadProjectMedia(file: File): Promise<string> {
   return uploadMedia(file);
 }
+
+export async function uploadResume(file: File): Promise<string> {
+  return uploadMedia(file);
+}

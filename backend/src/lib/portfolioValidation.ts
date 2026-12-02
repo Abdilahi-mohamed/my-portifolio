@@ -70,6 +70,11 @@ function isSafeVideoReference(value: unknown): value is string {
     (/^\/api\/media\/[a-f0-9]{32}\.(?:mp4|webm)$/.test(value) || isSafeWebUrl(value));
 }
 
+function isSafeCvReference(value: unknown): value is string {
+  return typeof value === "string" &&
+    (/^\/api\/media\/[a-f0-9]{32}\.pdf$/.test(value) || isSafeWebUrl(value));
+}
+
 export function isPortfolioContent(value: unknown): boolean {
   if (!isRecord(value)) return false;
   const {
@@ -233,6 +238,7 @@ export function isPortfolioContent(value: unknown): boolean {
     richTextWordCount(about.bio) <= 1000 &&
     richTextWordCount(about.profileDescription) <= 1000 &&
     (about.photo === "" || isSafeImageReference(about.photo)) &&
+    (about.cvUrl === undefined || about.cvUrl === "" || isSafeCvReference(about.cvUrl)) &&
     (about.coverPhoto === undefined ||
       (validText(about.coverPhoto) && (about.coverPhoto === "" || isSafeImageReference(about.coverPhoto)))) &&
     (about.coverPhotoZoom === undefined ||
