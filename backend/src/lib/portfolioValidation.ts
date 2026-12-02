@@ -1,5 +1,5 @@
 const allowedIcons = new Set([
-  "ArrowUpRight", "Check", "Code2", "Javascript", "Typescript", "React",
+  "ArrowUpRight", "Check", "Code2", "Javascript", "Typescript", "React", "ReactNative",
   "Nextjs", "Express", "Git", "Docker",
   "Firebase", "Supabase", "Tailwindcss",
   "Nodejs", "Mongodb", "Mysql", "Postgresql", "Sqlite", "Redis", "Python",
