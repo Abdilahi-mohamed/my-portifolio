@@ -1123,12 +1123,6 @@ function App() {
       </section>
 
       <header className="portfolio-nav">
-        <a aria-label={`${profile.profileName} home`} className="portfolio-nav-brand" href="#profile">
-          {profile.photo
-            ? <img alt="" src={profile.photo} />
-            : <span aria-hidden="true">{profile.profileName.slice(0, 1).toUpperCase()}</span>}
-          <strong>{profile.profileName.split(" ")[0]}</strong>
-        </a>
         <nav aria-label="Main navigation" className="portfolio-nav-links">
           <a aria-label="About" aria-current={activeSection === "about" ? "location" : undefined} data-tooltip="About" href="#about" onClick={() => setActiveSection("about")}><UserRound aria-hidden="true" size={17} /></a>
           <a aria-label="Projects" aria-current={activeSection === "projects" ? "location" : undefined} data-tooltip="Projects" href="#projects" onClick={() => setActiveSection("projects")}><FolderKanban aria-hidden="true" size={17} /></a>
@@ -1146,7 +1140,6 @@ function App() {
           >
             {darkMode ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <a className="portfolio-nav-hire" href="#contact">Hire me <ArrowUpRight size={15} /></a>
         </div>
       </header>
 
