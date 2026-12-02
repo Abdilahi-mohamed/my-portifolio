@@ -4715,17 +4715,11 @@ html[data-portfolio-theme] .portfolio-home .about-panel {
 }
 
 html[data-portfolio-theme="light"] body {
-  background:
-    linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.18)),
-    url("/portfolio-background.png") center / cover fixed,
-    #F9FBFA;
+  background: #F9FBFA;
 }
 
 html[data-portfolio-theme="dark"] body {
-  background:
-    linear-gradient(rgb(7 13 27 / 0.58), rgb(7 13 27 / 0.58)),
-    url("/portfolio-background.png") center / cover fixed,
-    #0B1220;
+  background: #0B1220;
 }
 
 .portfolio-home #projects .project-grid {
@@ -4863,7 +4857,8 @@ html[data-portfolio-theme] .portfolio-home .experience-post-card {
   flex-direction: row;
   align-items: stretch;
   gap: 16px;
-  min-height: 203px;
+  min-height: 201px;
+  padding: 9px;
 }
 
 .portfolio-home #experience .experience-post-content {
@@ -5063,5 +5058,45 @@ html[data-container-mode="boxed"] .portfolio-home .portfolio-nav {
 @media (max-width: 760px) {
   .portfolio-nav-links {
     justify-content: flex-start;
+  }
+}
+
+.portfolio-home .skill-groups {
+  display: grid;
+  gap: 16px;
+}
+
+.portfolio-home .skill-group {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.portfolio-home .skill-category {
+  margin: 0;
+  color: var(--home-muted);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.portfolio-home .skill-group .skills-chip-list {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+html[data-portfolio-theme] .portfolio-home .skill-chip {
+  border-radius: 999px;
+}
+
+@media (max-width: 620px) {
+  .portfolio-home .skill-group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .portfolio-home .skill-category {
+    font-size: 13px;
   }
 }
