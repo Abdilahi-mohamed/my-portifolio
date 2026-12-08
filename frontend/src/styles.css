@@ -5465,3 +5465,29 @@ html[data-portfolio-theme="dark"] .portfolio-home .hero-secondary-action:hover {
 html[data-portfolio-theme] .portfolio-home .contact-details {
   width: 100%;
 }
+
+.portfolio-home .skills-section {
+  padding-inline: 12px;
+}
+
+.portfolio-home .skill-groups {
+  gap: 12px;
+}
+
+.portfolio-home .skill-group {
+  gap: 8px;
+}
+
+.portfolio-home .skill-category {
+  margin-top: 2px;
+}
+
+@media (max-width: 620px) {
+  .portfolio-home .skills-section {
+    padding-inline: 9px;
+  }
+
+  .portfolio-home .skill-group {
+    gap: 4px;
+  }
+}

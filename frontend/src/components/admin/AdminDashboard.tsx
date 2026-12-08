@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import {
   ArrowUpRight,
   Award,
@@ -64,6 +64,7 @@ type EditorKind = "project" | "skill" | "experience" | "certificate";
 type EditorState = { kind: EditorKind; index: number | null };
 type GalleryItem = { url: string; file?: File };
 type ProjectMediaItem = { type: "image" | "video"; url: string; file?: File };
+type OrderedItemKind = "certificate" | "experience";
 
 function dashboardPortfolio(snapshot: AdminPortfolioSnapshot): PortfolioContent {
   return {
@@ -171,6 +172,7 @@ export function AdminDashboard({
   const [iconPickerIndex, setIconPickerIndex] = useState<number | null>(null);
   const [iconSearch, setIconSearch] = useState("");
   const [skillIconPickerOpen, setSkillIconPickerOpen] = useState(false);
+  const [draggedItem, setDraggedItem] = useState<{ kind: OrderedItemKind; index: number } | null>(null);
   const [jsonEditorOpen, setJsonEditorOpen] = useState(false);
   const [jsonDraft, setJsonDraft] = useState("");
   const [jsonEditorError, setJsonEditorError] = useState("");
@@ -265,6 +267,40 @@ export function AdminDashboard({
     contentRef.current = next;
     setContent(next);
     setSaved(false);
+  };
+
+  const swapOrderedItems = (kind: OrderedItemKind, index: number, targetIndex: number) => {
+    if (kind === "certificate") {
+      if (index < 0 || targetIndex < 0 || index >= certificates.length || targetIndex >= certificates.length) return;
+      updateContent((current) => {
+        const next = [...current.certificates];
+        [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+        return { ...current, certificates: next };
+      });
+    } else {
+      if (index < 0 || targetIndex < 0 || index >= experiences.length || targetIndex >= experiences.length) return;
+      updateContent((current) => {
+        const next = [...current.experience];
+        [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+        return { ...current, experience: next };
+      });
+    }
+    setNotice("Order updated. Save changes to publish it.");
+  };
+
+  const moveOrderedItem = (kind: OrderedItemKind, index: number, direction: -1 | 1) => {
+    swapOrderedItems(kind, index, index + direction);
+  };
+
+  const startItemDrag = (kind: OrderedItemKind, index: number, event: DragEvent<HTMLElement>) => {
+    setDraggedItem({ kind, index });
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", `${kind}:${index}`);
+  };
+
+  const dropItem = (kind: OrderedItemKind, targetIndex: number) => {
+    if (draggedItem?.kind === kind) swapOrderedItems(kind, draggedItem.index, targetIndex);
+    setDraggedItem(null);
   };
 
   const openJsonEditor = () => {
@@ -953,7 +989,16 @@ export function AdminDashboard({
                 {certificates.length > 0 ? (
                   <div className="cms-certificate-list">
                     {certificates.map((certificate, index) => (
-                      <article className="cms-certificate-row" key={`${certificate.title}-${certificate.issuer}-${certificate.year}-${index}`}>
+                      <article
+                        aria-roledescription="draggable item"
+                        className={`cms-certificate-row cms-ordered-item${draggedItem?.kind === "certificate" && draggedItem.index === index ? " is-dragging" : ""}`}
+                        draggable
+                        key={`${certificate.title}-${certificate.issuer}-${certificate.year}-${index}`}
+                        onDragEnd={() => setDraggedItem(null)}
+                        onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
+                        onDragStart={(event) => startItemDrag("certificate", index, event)}
+                        onDrop={(event) => { event.preventDefault(); dropItem("certificate", index); }}
+                      >
                         {certificate.image
                           ? <img alt={`${certificate.title} certificate`} onError={(event) => { event.currentTarget.style.display = "none"; }} src={certificate.image} />
                           : <div aria-label="Certificate image not added" className="cms-certificate-placeholder" role="img"><Award size={18} /></div>}
@@ -963,6 +1008,8 @@ export function AdminDashboard({
                           {certificate.certificateUrl && <small>Verification URL added</small>}
                         </div>
                         <div className="cms-certificate-actions">
+                          <button aria-label={`Move ${certificate.title} up`} disabled={index === 0} onClick={() => moveOrderedItem("certificate", index, -1)} title="Move up" type="button"><MoveUp size={14} /></button>
+                          <button aria-label={`Move ${certificate.title} down`} disabled={index === certificates.length - 1} onClick={() => moveOrderedItem("certificate", index, 1)} title="Move down" type="button"><MoveDown size={14} /></button>
                           <button aria-label={`Edit ${certificate.title}`} onClick={() => openEditor("certificate", index)} title="Edit certificate" type="button"><Settings2 size={14} /></button>
                           <button aria-label={`Delete ${certificate.title}`} onClick={() => removeItem("certificate", index)} title="Delete certificate" type="button"><Trash2 size={14} /></button>
                         </div>
@@ -980,7 +1027,16 @@ export function AdminDashboard({
                 {experiences.length > 0 ? (
                   <div className="cms-timeline">
                     {experiences.map((experience, index) => (
-                      <article className="cms-experience" key={`${experience.role}-${experience.company}-${experience.year}-${index}`}>
+                      <article
+                        aria-roledescription="draggable item"
+                        className={`cms-experience cms-ordered-item${draggedItem?.kind === "experience" && draggedItem.index === index ? " is-dragging" : ""}`}
+                        draggable
+                        key={`${experience.role}-${experience.company}-${experience.year}-${index}`}
+                        onDragEnd={() => setDraggedItem(null)}
+                        onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
+                        onDragStart={(event) => startItemDrag("experience", index, event)}
+                        onDrop={(event) => { event.preventDefault(); dropItem("experience", index); }}
+                      >
                         {experience.image
                           ? <img alt={`${experience.company || experience.role} workplace`} className="cms-experience-image" onError={(event) => { event.currentTarget.style.display = "none"; }} src={experience.image} />
                           : <span aria-hidden="true" className="cms-company-mark"><Briefcase size={16} /></span>}
@@ -992,6 +1048,8 @@ export function AdminDashboard({
                             </div>
                             <span>{experience.year}</span>
                             <div className="cms-experience-actions">
+                              <button aria-label={`Move ${experience.role} up`} disabled={index === 0} onClick={() => moveOrderedItem("experience", index, -1)} title="Move up" type="button"><MoveUp size={13} /></button>
+                              <button aria-label={`Move ${experience.role} down`} disabled={index === experiences.length - 1} onClick={() => moveOrderedItem("experience", index, 1)} title="Move down" type="button"><MoveDown size={13} /></button>
                               <button aria-label={`Edit ${experience.role}`} onClick={() => openEditor("experience", index)} title="Edit experience" type="button"><Settings2 size={13} /></button>
                               <button aria-label={`Delete ${experience.role}`} onClick={() => removeItem("experience", index)} title="Delete experience" type="button"><Trash2 size={13} /></button>
                             </div>
