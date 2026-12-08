@@ -387,6 +387,10 @@
 .cms-file-choice input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .cms-certificate-list { display: grid; gap: 9px; margin-top: 15px; }
 .cms-certificate-row { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 10px; border: 1px solid #78716C; border-radius: 6px; background: #292524; }
+.cms-ordered-item { cursor: grab; }
+.cms-ordered-item:active { cursor: grabbing; }
+.cms-ordered-item.is-dragging { opacity: .45; }
+.cms-certificate-actions button:disabled, .cms-experience-actions button:disabled { opacity: .4; cursor: not-allowed; }
 .cms-certificate-row > img, .cms-certificate-placeholder { display: grid; width: 82px; height: 58px; overflow: hidden; place-items: center; border: 1px solid #78716C; border-radius: 4px; color: #E5C76B; background: #292524; object-fit: cover; }
 .cms-certificate-copy { display: grid; min-width: 0; gap: 4px; }
 .cms-certificate-copy strong { overflow: hidden; color: #FFFBEB; font-size: 11px; text-overflow: ellipsis; }
