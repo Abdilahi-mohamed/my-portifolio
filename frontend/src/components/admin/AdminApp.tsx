@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AdminDashboard } from "./AdminDashboard";
 import { AdminLogin } from "./AdminLogin";
 import { checkAdminSession } from "./adminApi";
-import "./admin.css";
+import "./workspace.css";
 
 type GateState = "checking" | "login" | "dashboard";
 export function AdminApp() {
@@ -21,7 +21,9 @@ export function AdminApp() {
   const handleLoginSuccess = useCallback(async () => {
     const session = await checkAdminSession();
     if (session.authenticated !== "true") {
-      throw new Error("Sign-in was accepted, but the admin session could not be verified. Check that cookies are enabled and try again.");
+      throw new Error(
+        "Sign-in was accepted, but the admin session could not be verified. Check that cookies are enabled and try again.",
+      );
     }
     setConfigured(session.configured === "true");
     setAuthDisabled(session.authDisabled === "true");
@@ -46,7 +48,7 @@ export function AdminApp() {
         if (controller.signal.aborted) return;
         setConfigured(session.configured === "true");
         setAuthDisabled(session.authDisabled === "true");
-        setGate("login");
+        setGate(session.authenticated === "true" ? "dashboard" : "login");
       })
       .catch(() => {
         if (controller.signal.aborted) return;
@@ -66,20 +68,23 @@ export function AdminApp() {
         <div className="cms-load-error">
           <strong>Connection issue</strong>
           <span>{error}</span>
-          <a className="cms-primary-btn cms-inline-link" href="/">Back to portfolio</a>
+          <a className="cms-primary-btn cms-inline-link" href="/">
+            Back to portfolio
+          </a>
         </div>
       </main>
     );
   }
 
   if (gate === "login") {
-    return (
-      <AdminLogin
-        configured={configured}
-        onSuccess={handleLoginSuccess}
-      />
-    );
+    return <AdminLogin configured={configured} onSuccess={handleLoginSuccess} />;
   }
 
-  return <AdminDashboard authDisabled={authDisabled} onSignedOut={handleSignedOut} onUnauthorized={handleUnauthorized} />;
+  return (
+    <AdminDashboard
+      authDisabled={authDisabled}
+      onSignedOut={handleSignedOut}
+      onUnauthorized={handleUnauthorized}
+    />
+  );
 }

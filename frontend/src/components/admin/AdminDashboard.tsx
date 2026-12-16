@@ -1,30 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
+import { Workspace, useWorkspace } from "./Workspace";
+import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
 import {
   ArrowUpRight,
-  Award,
-  Briefcase,
+  Pencil,
+  Copy,
   Check,
   Code2,
   Download,
   ExternalLink,
-  Eye,
-  EyeOff,
-  FileJson2,
-  FolderKanban,
-  LayoutDashboard,
-  LogOut,
   MoveDown,
   MoveUp,
   Plus,
   Replace,
   Search,
-  Settings2,
-  Sparkles,
-  Star,
   Trash2,
-  UserRound,
   X,
 } from "lucide-react";
 import type { PortfolioContent, ProjectTechnology } from "../types";
@@ -40,7 +31,6 @@ import {
 import {
   isProgrammingLanguageIcon,
   ProgrammingLanguageIcon,
-  programmingIconBackground,
   programmingIconColor,
   programmingIconOptions,
   projectTechnologyOptions,
@@ -64,7 +54,7 @@ type EditorKind = "project" | "skill" | "experience" | "certificate";
 type EditorState = { kind: EditorKind; index: number | null };
 type GalleryItem = { url: string; file?: File };
 type ProjectMediaItem = { type: "image" | "video"; url: string; file?: File };
-type OrderedItemKind = "certificate" | "experience";
+type OrderedItemKind = "certificate" | "experience" | "project";
 
 function dashboardPortfolio(snapshot: AdminPortfolioSnapshot): PortfolioContent {
   return {
@@ -148,6 +138,7 @@ export function AdminDashboard({
   onSignedOut: () => void;
   onUnauthorized: () => void;
 }) {
+  const workspace = useWorkspace();
   const [content, setContent] = useState<PortfolioContent | null>(null);
   const contentRef = useRef<PortfolioContent | null>(null);
   const [revision, setRevision] = useState("");
@@ -156,6 +147,7 @@ export function AdminDashboard({
   const [saved, setSaved] = useState(true);
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
+  useEffect(() => setQuery(""), [workspace.page]);
   const [projectFilter, setProjectFilter] = useState("All");
   const [skillFilter, setSkillFilter] = useState("All");
   const [editor, setEditor] = useState<EditorState | null>(null);
@@ -239,11 +231,8 @@ export function AdminDashboard({
   const skills = content?.skillsSection.skills ?? [];
   const experiences = content?.experience ?? [];
   const certificates = content?.certificates ?? [];
-  const categories = useMemo(
-    () => ["All", ...new Set(projects.map((project) => project.category))],
-    [projects],
-  );
-  const skillCategories = ["All", ...skillGroups];
+  const categories = ["All", ...new Set(projects.map((project) => project.category).filter(Boolean))];
+  const skillCategories = ["All", ...new Set([...skillGroups, ...skills.map(skill => skill.category || "Other")])];
   const normalizedQuery = query.trim().toLowerCase();
   const visibleProjects = projects
     .map((project, index) => ({ project, index }))
@@ -270,7 +259,10 @@ export function AdminDashboard({
   };
 
   const swapOrderedItems = (kind: OrderedItemKind, index: number, targetIndex: number) => {
-    if (kind === "certificate") {
+    if(kind==="project"){
+      if(index<0||targetIndex<0||index>=projects.length||targetIndex>=projects.length)return;
+      changeProjects(list=>{const [item]=list.splice(index,1);list.splice(targetIndex,0,item)});
+    } else if (kind === "certificate") {
       if (index < 0 || targetIndex < 0 || index >= certificates.length || targetIndex >= certificates.length) return;
       updateContent((current) => {
         const next = [...current.certificates];
@@ -927,349 +919,1649 @@ export function AdminDashboard({
       .map((section) => ({ id: section.id, label: section.label, title: section.title, description: section.description, enabled: content.navigation.some((item) => item.id === section.id), customSection: section })),
   ];
 
+  const changeProjects = (action: (list: Project[]) => void) => {
+    updateContent((current) => {
+      const list = [...current.projectsSection.projects];
+      action(list);
+      return { ...current, projectsSection: { ...current.projectsSection, projects: list } };
+    });
+  };
+  const page = workspace.page;
+  const search = (label: string) => (
+    <label className="desk-search">
+      <Search />
+      <input
+        type="search"
+        aria-label={"Search " + label}
+        placeholder={"Search " + label}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+    </label>
+  );
+  const filters = (options: readonly string[], active: string, select: (value: string) => void) => (
+    <div className="desk-tabs">
+      {options.map((item) => (
+        <button key={item} aria-pressed={item === active} onClick={() => select(item)}>
+          {item}
+        </button>
+      ))}
+    </div>
+  );
+  const actions = (kind: EditorKind, index: number, title: string) => (
+    <>
+      <button aria-label={"Edit " + title} title="Edit" onClick={() => openEditor(kind, index)}>
+        <Pencil />
+      </button>
+      <button
+        className="danger"
+        aria-label={"Delete " + title}
+        title="Delete"
+        onClick={() => removeItem(kind, index)}
+      >
+        <Trash2 />
+      </button>
+    </>
+  );
+  const order = (kind: OrderedItemKind, index: number, length: number, title: string) => (
+    <div className="desk-actions">
+      <button
+        aria-label={"Move " + title + " up"}
+        title="Move up"
+        disabled={index === 0}
+        onClick={() => moveOrderedItem(kind, index, -1)}
+      >
+        <MoveUp />
+      </button>
+      <button
+        aria-label={"Move " + title + " down"}
+        title="Move down"
+        disabled={index === length - 1}
+        onClick={() => moveOrderedItem(kind, index, 1)}
+      >
+        <MoveDown />
+      </button>
+    </div>
+  );
+  const drag = (kind: OrderedItemKind, index: number) => ({
+    draggable: true,
+    onDragEnd: () => setDraggedItem(null),
+    onDragOver: (event: DragEvent<HTMLElement>) => event.preventDefault(),
+    onDragStart: (event: DragEvent<HTMLElement>) => startItemDrag(kind, index, event),
+    onDrop: (event: DragEvent<HTMLElement>) => {
+      event.preventDefault();
+      dropItem(kind, index);
+    },
+  });
+  const heading = (title: string, description: string, kind: EditorKind) => (
+    <div className="desk-heading">
+      <div>
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </div>
+      <button className="primary" onClick={() => openEditor(kind)}>
+        <Plus />
+        New {kind}
+      </button>
+    </div>
+  );
+
   return (
-    <div className="cms-app">
-      <header className="cms-global-nav">
-        <a className="cms-brand" href="#dashboard" aria-label="Portfolio CMS home">
-          <span className="cms-brand-mark"><Sparkles size={17} /></span>
-          <span><strong>Studio / CMS</strong><small>PORTFOLIO WORKSPACE</small></span>
-        </a>
-        <nav className="cms-nav" aria-label="Admin sections">
-          <a href="#profile-picture"><UserRound size={16} /> Profile picture</a>
-          <a href="#configuration"><Settings2 size={16} /> About me</a>
-          <a href="#manifest"><FolderKanban size={16} /> Projects <span>{projects.length}</span></a>
-          <a href="#skills"><Code2 size={16} /> Skills <span>{skills.length}</span></a>
-          <a href="#certificates"><Award size={16} /> Certificates <span>{certificates.length}</span></a>
-          <a href="#experience"><Briefcase size={16} /> Experience <span>{experiences.length}</span></a>
-          <a href="#contact-editor"><ExternalLink size={16} /> Social profiles</a>
-          <a href="#sections"><LayoutDashboard size={16} /> Sections</a>
-        </nav>
-        <div className="cms-global-actions">
-          <a className="cms-top-site-link" href="/"><ExternalLink size={15} /> View portfolio</a>
-          {!authDisabled && <button aria-label="Sign out" className="cms-icon-button" onClick={signOut} title="Sign out" type="button"><LogOut size={16} /></button>}
-        </div>
-      </header>
-
-      <main className="cms-main" id="dashboard">
-        <header className="cms-topbar">
-          <label className="cms-search"><Search size={17} /><input aria-label="Search projects and skills" onChange={(event) => setQuery(event.target.value)} placeholder="Search projects, skills..." value={query} />{query && <button aria-label="Clear search" onClick={() => setQuery("")} type="button"><X size={14} /></button>}<kbd>⌘ K</kbd></label>
-          <div className="cms-top-actions">
-            <span className={`cms-sync ${saved ? "is-saved" : "is-unsaved"}`}><i />{saved ? "All changes saved" : "Unsaved changes"}</span>
-            <button className="cms-outline-btn" onClick={openJsonEditor} type="button"><FileJson2 size={15} /> Edit all data</button>
-            <button className="cms-save-btn" disabled={saved || busy} onClick={save} type="button">{busy ? "Saving..." : saved ? <><Check size={15} /> Saved</> : "Save changes"}</button>
-          </div>
-        </header>
-
-        <div className="cms-content">
-          <div className="cms-dashboard-grid">
-            <div className="cms-primary-column">
-              <section className="cms-panel" id="manifest">
-                <div className="cms-panel-heading">
-                  <div><span className="cms-section-index">01 / MANIFEST</span><h2>Selected work</h2><p>Your published projects and case studies.</p></div>
-                  <button className="cms-add-link" onClick={() => openEditor("project")} type="button"><Plus size={15} /> Add project</button>
-                </div>
-                <div className="cms-tabs" role="tablist" aria-label="Project categories">{categories.map((category) => <button aria-selected={projectFilter === category} className={projectFilter === category ? "is-active" : ""} key={category} onClick={() => setProjectFilter(category)} role="tab" type="button">{category}</button>)}</div>
-                {visibleProjects.length ? <div className="cms-project-grid">{visibleProjects.map(({ project, index }) => <article className={`cms-project-card${project.visible ? "" : " is-hidden"}`} key={`${project.id}-${index}`}>
-                  <div className="cms-project-image">{project.image ? <img alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} src={project.image} /> : <div className="cms-image-placeholder"><Code2 size={25} /></div>}<span className="cms-project-category">{project.category}</span>{project.featured && <span className="cms-featured-badge"><Star size={11} /> Featured</span>}<div className="cms-card-actions"><button aria-label={`Move ${project.title} up`} disabled={index === 0} onClick={() => updateContent((current) => { const next = [...current.projectsSection.projects]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; return { ...current, projectsSection: { ...current.projectsSection, projects: next } }; })} title="Move up" type="button"><MoveUp size={14} /></button><button aria-label={`Move ${project.title} down`} disabled={index === projects.length - 1} onClick={() => updateContent((current) => { const next = [...current.projectsSection.projects]; [next[index + 1], next[index]] = [next[index], next[index + 1]]; return { ...current, projectsSection: { ...current.projectsSection, projects: next } }; })} title="Move down" type="button"><MoveDown size={14} /></button><button aria-label={`Edit ${project.title}`} onClick={() => openEditor("project", index)} title="Edit project" type="button"><Settings2 size={14} /></button><button aria-label={`Duplicate ${project.title}`} onClick={() => { updateContent((current) => { const next = [...current.projectsSection.projects]; next.splice(index + 1, 0, { ...project, id: `${project.id}-${crypto.randomUUID().slice(0, 6)}`, title: `${project.title} (Copy)` }); return { ...current, projectsSection: { ...current.projectsSection, projects: next } }; }); setNotice("Project duplicated. Save to publish your changes."); }} title="Duplicate project" type="button"><Plus size={14} /></button><button aria-label={`${project.visible ? "Unpublish" : "Publish"} ${project.title}`} onClick={() => updateContent((current) => { const next = [...current.projectsSection.projects]; next[index] = { ...next[index], visible: !next[index].visible }; return { ...current, projectsSection: { ...current.projectsSection, projects: next } }; })} title={project.visible ? "Unpublish" : "Publish"} type="button">{project.visible ? <Eye size={14} /> : <EyeOff size={14} />}</button><button aria-label={`Delete ${project.title}`} onClick={() => removeItem("project", index)} title="Delete project" type="button"><Trash2 size={14} /></button></div></div>
-                  <div className="cms-project-copy"><div className="cms-project-title"><h3>{project.title}</h3><button aria-label={`${project.featured ? "Remove featured status from" : "Feature"} ${project.title}`} className="cms-feature-toggle" onClick={() => updateContent((current) => { const next = [...current.projectsSection.projects]; next[index] = { ...next[index], featured: !next[index].featured }; return { ...current, projectsSection: { ...current.projectsSection, projects: next } }; })} title={project.featured ? "Remove featured" : "Mark featured"} type="button"><Star size={13} fill={project.featured ? "currentColor" : "none"} /></button></div><p>{project.description}</p><div className="cms-tag-list">{project.tags.slice(0, 4).map((tag) => <span key={tag}>{tag}</span>)}{project.tags.length > 4 && <span>+{project.tags.length - 4}</span>}</div><div className="cms-project-footer"><span><i /> {project.visible ? "Published" : "Hidden"}</span><a aria-label={`Preview ${project.title}`} href={`/projects/${project.id}`} rel="noreferrer" target="_blank" title="Preview project"><Eye size={14} /></a>{project.liveUrl && <a aria-label={`Open ${project.title} live project`} href={project.liveUrl} rel="noreferrer" target="_blank"><ArrowUpRight size={15} /></a>}</div></div>
-                </article>)}</div> : <div className="cms-empty">No projects match this view.</div>}
-              </section>
-
-              <section className="cms-panel" id="skills">
-                <div className="cms-panel-heading"><div><span className="cms-section-index">02 / STACKS & FLUENCY</span><h2>Technical skills</h2><p>Manage skills across Frontend, Backend, Databases, Tools, and Mobile App.</p></div><button className="cms-add-link" onClick={() => openEditor("skill")} type="button"><Plus size={15} /> Add skill</button></div>
-                <div className="cms-tabs" role="tablist" aria-label="Skill categories">{skillCategories.map((category) => <button aria-selected={skillFilter === category} className={skillFilter === category ? "is-active" : ""} key={category} onClick={() => setSkillFilter(category)} role="tab" type="button">{category}</button>)}</div>
-                <div className="cms-skills-grid">{visibleSkills.map(({ skill, index }) => <article className="cms-skill-row" key={`${skill.name}-${index}`}><span className="cms-skill-symbol" style={{ color: programmingIconColor(skill.icon, skill.color), backgroundColor: programmingIconBackground(skill.icon) ?? "#F9F8F6" }}>{isProgrammingLanguageIcon(skill.icon) ? <ProgrammingLanguageIcon name={skill.icon} size={19} color={programmingIconColor(skill.icon, skill.color)} /> : <Code2 size={19} />}</span><div className="cms-skill-main"><div className="cms-skill-label"><strong>{skill.name}</strong><span>{skill.level}</span></div><div className="cms-meter"><i style={{ width: skill.level }} /></div><small>{skill.category ?? "Other"}</small></div><div className="cms-skill-actions"><button aria-label={`Edit ${skill.name}`} onClick={() => openEditor("skill", index)} type="button"><Settings2 size={14} /></button><button aria-label={`Delete ${skill.name}`} onClick={() => removeItem("skill", index)} type="button"><Trash2 size={14} /></button></div></article>)}<button className="cms-skill-add" onClick={() => openEditor("skill")} type="button"><Plus size={18} /><span>Add a skill</span></button></div>
-              </section>
-
-              <section className="cms-panel" id="certificates">
-                <div className="cms-panel-heading">
-                  <div><span className="cms-section-index">03 / CERTIFICATES</span><h2>Certificates</h2><p>Keep existing certificates and add more to your portfolio.</p></div>
-                  <button className="cms-add-link" onClick={() => openEditor("certificate")} type="button"><Plus size={15} /> Add certificate</button>
-                </div>
-                {certificates.length > 0 ? (
-                  <div className="cms-certificate-list">
-                    {certificates.map((certificate, index) => (
-                      <article
-                        aria-roledescription="draggable item"
-                        className={`cms-certificate-row cms-ordered-item${draggedItem?.kind === "certificate" && draggedItem.index === index ? " is-dragging" : ""}`}
-                        draggable
-                        key={`${certificate.title}-${certificate.issuer}-${certificate.year}-${index}`}
-                        onDragEnd={() => setDraggedItem(null)}
-                        onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
-                        onDragStart={(event) => startItemDrag("certificate", index, event)}
-                        onDrop={(event) => { event.preventDefault(); dropItem("certificate", index); }}
-                      >
-                        {certificate.image
-                          ? <img alt={`${certificate.title} certificate`} onError={(event) => { event.currentTarget.style.display = "none"; }} src={certificate.image} />
-                          : <div aria-label="Certificate image not added" className="cms-certificate-placeholder" role="img"><Award size={18} /></div>}
-                        <div className="cms-certificate-copy">
-                          <strong>{certificate.title}</strong>
-                          <span>{[certificate.issuer, certificate.year].filter(Boolean).join(" · ")}</span>
-                          {certificate.certificateUrl && <small>Verification URL added</small>}
-                        </div>
-                        <div className="cms-certificate-actions">
-                          <button aria-label={`Move ${certificate.title} up`} disabled={index === 0} onClick={() => moveOrderedItem("certificate", index, -1)} title="Move up" type="button"><MoveUp size={14} /></button>
-                          <button aria-label={`Move ${certificate.title} down`} disabled={index === certificates.length - 1} onClick={() => moveOrderedItem("certificate", index, 1)} title="Move down" type="button"><MoveDown size={14} /></button>
-                          <button aria-label={`Edit ${certificate.title}`} onClick={() => openEditor("certificate", index)} title="Edit certificate" type="button"><Settings2 size={14} /></button>
-                          <button aria-label={`Delete ${certificate.title}`} onClick={() => removeItem("certificate", index)} title="Delete certificate" type="button"><Trash2 size={14} /></button>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                ) : <div className="cms-empty">No certificates yet. Add one to show it on your portfolio.</div>}
-              </section>
-
-              <section className="cms-panel" id="experience">
-                <div className="cms-panel-heading">
-                  <div><span className="cms-section-index">04 / EXPERIENCE</span><h2>Experience</h2><p>Manage your work history and add more roles.</p></div>
-                  <button className="cms-add-link" onClick={() => openEditor("experience")} type="button"><Plus size={15} /> Add experience</button>
-                </div>
-                {experiences.length > 0 ? (
-                  <div className="cms-timeline">
-                    {experiences.map((experience, index) => (
-                      <article
-                        aria-roledescription="draggable item"
-                        className={`cms-experience cms-ordered-item${draggedItem?.kind === "experience" && draggedItem.index === index ? " is-dragging" : ""}`}
-                        draggable
-                        key={`${experience.role}-${experience.company}-${experience.year}-${index}`}
-                        onDragEnd={() => setDraggedItem(null)}
-                        onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }}
-                        onDragStart={(event) => startItemDrag("experience", index, event)}
-                        onDrop={(event) => { event.preventDefault(); dropItem("experience", index); }}
-                      >
-                        {experience.image
-                          ? <img alt={`${experience.company || experience.role} workplace`} className="cms-experience-image" onError={(event) => { event.currentTarget.style.display = "none"; }} src={experience.image} />
-                          : <span aria-hidden="true" className="cms-company-mark"><Briefcase size={16} /></span>}
-                        <div className="cms-experience-copy">
-                          <div className="cms-experience-title">
-                            <div>
-                              <h3>{experience.role}</h3>
-                              {experience.company && <strong>{experience.company}</strong>}
-                            </div>
-                            <span>{experience.year}</span>
-                            <div className="cms-experience-actions">
-                              <button aria-label={`Move ${experience.role} up`} disabled={index === 0} onClick={() => moveOrderedItem("experience", index, -1)} title="Move up" type="button"><MoveUp size={13} /></button>
-                              <button aria-label={`Move ${experience.role} down`} disabled={index === experiences.length - 1} onClick={() => moveOrderedItem("experience", index, 1)} title="Move down" type="button"><MoveDown size={13} /></button>
-                              <button aria-label={`Edit ${experience.role}`} onClick={() => openEditor("experience", index)} title="Edit experience" type="button"><Settings2 size={13} /></button>
-                              <button aria-label={`Delete ${experience.role}`} onClick={() => removeItem("experience", index)} title="Delete experience" type="button"><Trash2 size={13} /></button>
-                            </div>
-                          </div>
-                          {experience.desc && <p>{experience.desc}</p>}
-                          {experience.location && <small>{experience.location}</small>}
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                ) : <div className="cms-empty">No experience yet. Add a role to show it on your portfolio.</div>}
-              </section>
-
+    <div className="desk" data-mode={workspace.dark ? "dark" : "light"}>
+      <Workspace
+        {...workspace}
+        content={content}
+        busy={busy}
+        saved={saved}
+        save={save}
+        editJson={openJsonEditor}
+        signOut={authDisabled ? undefined : signOut}
+      >
+        {page === "projects" && (
+          <section>
+            {heading(
+              "Projects",
+              "Drag rows or use the arrows to change the order on your portfolio.",
+              "project",
+            )}
+            <div className="desk-tools">
+              {filters(categories, projectFilter, setProjectFilter)}
+              {search("projects")}
             </div>
-
-            <aside className="cms-aside-column">
-              <section className="cms-panel cms-config-panel" id="configuration"><div className="cms-aside-heading"><span className="cms-section-index">PORTFOLIO PROFILE</span><button className="cms-icon-button" aria-label="Save profile" disabled={saved || busy} onClick={save} title="Save changes" type="button"><Check size={16} /></button></div><h2>About me</h2><p>Edit the About section and profile details shown on your portfolio.</p>
-                <label className="cms-input-label">Section description<RichTextEditor label="Section description" value={content.projectsSection.description} onChange={(html) => updateContent((current) => ({ ...current, projectsSection: { ...current.projectsSection, description: html } }))} /></label>
-                <label className="cms-input-label">Short About me text<RichTextEditor label="Short About me text" wordLimit={1000} value={content.about.bio} onChange={(html) => updateContent((current) => ({ ...current, about: { ...current.about, bio: html, profileDescription: html } }))} /><small className="cms-char-count cms-rich-word-count">{countRichTextWords(content.about.bio)} / 1000 words</small></label>
-                <label className="cms-input-label">About section label<input onChange={(event) => updateContent((current) => ({ ...current, about: { ...current.about, label: event.target.value } }))} value={content.about.label} /></label>
-                <label className="cms-input-label">About me heading<input onChange={(event) => updateContent((current) => ({ ...current, about: { ...current.about, title: event.target.value, bioTitle: event.target.value } }))} value={content.about.bioTitle || content.about.title} /></label>
-                <label className="cms-input-label">Display name<input onChange={(event) => updateContent((current) => ({ ...current, about: { ...current.about, profileName: event.target.value }, hero: { ...current.hero, brand: `${event.target.value} Portfolio` } }))} value={content.about.profileName} /></label>
-                <label className="cms-input-label">Professional title<input onChange={(event) => updateContent((current) => ({ ...current, about: { ...current.about, profileRole: event.target.value } }))} value={content.about.profileRole} /></label>
-                <label className="cms-input-label">Location<input onChange={(event) => updateContent((current) => ({ ...current, about: { ...current.about, location: event.target.value }, contact: { ...current.contact, location: event.target.value } }))} value={content.about.location} /></label>
-                <div className="cms-form-row">
-                  <label className="cms-input-label">Snapshot label<input onChange={(event) => updateContent((current) => ({ ...current, about: { ...current.about, snapshotLabel: event.target.value } }))} value={content.about.snapshotLabel ?? ""} /></label>
-                  <label className="cms-input-label">Snapshot title<input onChange={(event) => updateContent((current) => ({ ...current, about: { ...current.about, snapshotTitle: event.target.value } }))} value={content.about.snapshotTitle ?? ""} /></label>
-                </div>
-                <label className="cms-input-label">Projects summary label<input onChange={(event) => updateContent((current) => ({ ...current, about: { ...current.about, projectCountLabel: event.target.value } }))} value={content.about.projectCountLabel ?? ""} /></label>
-                <label className="cms-input-label">Skills summary label<input onChange={(event) => updateContent((current) => ({ ...current, about: { ...current.about, skillCountLabel: event.target.value } }))} value={content.about.skillCountLabel ?? ""} /></label>
-                <label className="cms-input-label">Social summary label<input onChange={(event) => updateContent((current) => ({ ...current, about: { ...current.about, socialCountLabel: event.target.value } }))} value={content.about.socialCountLabel ?? ""} /></label>
-              </section>
-
-              <section className="cms-panel cms-profile-picture-panel" id="profile-picture">
-                <div className="cms-panel-heading"><div><span className="cms-section-index">PROFILE IMAGE</span><h2>Profile photo</h2><p>Upload or replace the image shown on your public profile.</p></div></div>
-                <div className="cms-profile-picture-preview">
-                  {content.about.photo
-                    ? <img alt="Current profile picture" src={content.about.photo} />
-                    : <span>{content.about.profileName.slice(0, 1).toUpperCase()}</span>}
-                </div>
-                <label className="cms-input-label">Profile photo<span className="cms-file-choice">Choose profile photo from files<input accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { void uploadProfileImage("photo", event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} type="file" /></span></label>
-                <small className="cms-upload-help">PNG, JPEG, WebP, or GIF · max 8 MB. Upload, then save your changes.</small>
-                <label className="cms-input-label">Image URL<input onChange={(event) => updateContent((current) => ({ ...current, about: { ...current.about, photo: event.target.value } }))} type="text" value={content.about.photo} /></label>
-                {content.about.photo && <button className="cms-quiet-btn cms-remove-photo" onClick={() => updateContent((current) => ({ ...current, about: { ...current.about, photo: "" } }))} type="button"><Trash2 size={13} /> Remove picture</button>}
-              </section>
-
-              <section className="cms-panel" id="profile-cv">
-                <div className="cms-panel-heading"><div><span className="cms-section-index">PROFILE DOCUMENT</span><h2>CV / Resume</h2><p>Upload the PDF visitors can download from your profile.</p></div></div>
-                <label className="cms-input-label">Upload CV<span className="cms-file-choice">Choose CV PDF<input accept="application/pdf,.pdf" onChange={(event) => { void uploadCv(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} type="file" /></span></label>
-                <small className="cms-upload-help">PDF · max 10 MB. Upload, then save your changes.</small>
-                {content.about.cvUrl && <div className="cms-certificate-upload-preview"><span>CV uploaded and ready to publish</span><a className="cms-quiet-btn" download="cv.pdf" href={content.about.cvUrl}><Download size={13} /> Download current CV</a><button className="cms-quiet-btn" onClick={() => updateContent((current) => ({ ...current, about: { ...current.about, cvUrl: "" } }))} type="button"><Trash2 size={13} /> Remove CV</button></div>}
-              </section>
-
-              <section className="cms-panel cms-section-manager" id="sections">
-                <div className="cms-panel-heading"><div><span className="cms-section-index">PORTFOLIO STRUCTURE</span><h2>Sections</h2><p>Reorder, rename, show or hide each public section.</p></div></div>
-                <div className="cms-section-list">
-                  {sectionRows.map((section) => {
-                    const navigationIndex = content.navigation.findIndex((item) => item.id === section.id);
-                    return <article className="cms-managed-section" key={section.id}>
-                      <div className="cms-managed-section-head">
-                        <label><input checked={section.enabled} onChange={() => toggleSection(section.id, section.label)} type="checkbox" /><span>{section.enabled ? "Visible" : "Hidden"}</span></label>
-                        <strong>{section.id}</strong>
-                        <div>
-                          <button aria-label={`Move ${section.label} up`} disabled={navigationIndex <= 0} onClick={() => moveSection(section.id, -1)} type="button"><MoveUp size={13} /></button>
-                          <button aria-label={`Move ${section.label} down`} disabled={navigationIndex < 0 || navigationIndex >= content.navigation.length - 1} onClick={() => moveSection(section.id, 1)} type="button"><MoveDown size={13} /></button>
-                          {section.customSection && <button aria-label={`Delete ${section.label}`} onClick={() => removeCustomSection(section.id)} type="button"><Trash2 size={13} /></button>}
-                        </div>
-                      </div>
-                      <label className="cms-input-label">Navigation label<input onChange={(event) => updateSectionLabel(section.id, event.target.value)} value={section.label} /></label>
-                      <label className="cms-input-label">Section title<input onChange={(event) => updateSectionText(section.id, "title", event.target.value)} value={section.title} /></label>
-                      {(section.description || ["home", "languages", "contacts"].includes(section.id)) && <label className="cms-input-label">Section description<RichTextEditor label={`Section description: ${section.label}`} value={section.description} onChange={(html) => updateSectionText(section.id, "description", html)} /></label>}
-                      {section.customSection && <div className="cms-custom-cards">
-                        <div className="cms-managed-cards-heading"><strong>Section cards</strong><button className="cms-add-link" onClick={() => addCustomCard(section.id)} type="button"><Plus size={13} /> Add card</button></div>
-                        {section.customSection.cards.map((card, cardIndex) => <div className="cms-managed-card" key={`${section.id}-${cardIndex}`}>
-                          <button aria-label={`Delete ${card.title || "section card"}`} className="cms-managed-card-delete" onClick={() => removeCustomCard(section.id, cardIndex)} type="button"><Trash2 size={13} /></button>
-                          <label className="cms-input-label">Card title<input onChange={(event) => updateCustomCard(section.id, cardIndex, "title", event.target.value)} value={card.title} /></label>
-                          <label className="cms-input-label">Card description<textarea onChange={(event) => updateCustomCard(section.id, cardIndex, "description", event.target.value)} rows={2} value={card.description} /></label>
-                          <label className="cms-input-label">Image URL<input onChange={(event) => updateCustomCard(section.id, cardIndex, "image", event.target.value)} type="url" value={card.image} /></label>
-                          <label className="cms-input-label">Tags<input onChange={(event) => updateCustomCard(section.id, cardIndex, "tags", event.target.value)} value={card.tags.join(", ")} /></label>
-                          <label className="cms-input-label">Link URL<input onChange={(event) => updateCustomCard(section.id, cardIndex, "link", event.target.value)} type="url" value={card.link} /></label>
-                        </div>)}
-                      </div>}
-                    </article>;
+            <div className="desk-list">
+              <div className="project-line table-head">
+                <span>Order</span>
+                <span>Title</span>
+                <span>Featured</span>
+                <span>Published</span>
+                <span>Actions</span>
+              </div>
+              {visibleProjects.map(({ project: p, index }) => (
+                <article key={p.id} className="project-line" {...drag("project", index)}>
+                  {order("project", index, projects.length, p.title)}
+                  <div className="desk-title">
+                    <strong>{p.title}</strong>
+                    <small>{p.category}</small>
+                  </div>
+                  {(["featured", "visible"] as const).map((field) => {
+                    const label = field === "featured" ? "Featured" : "Published";
+                    return (
+                      <button
+                        key={field}
+                        className="desk-switch"
+                        role="switch"
+                        aria-checked={p[field]}
+                        aria-label={label + " " + p.title}
+                        onClick={() =>
+                          changeProjects((list) => {
+                            list[index] = { ...p, [field]: !p[field] };
+                          })
+                        }
+                      >
+                        <i />
+                        <span>{label}</span>
+                      </button>
+                    );
                   })}
-                </div>
-                <form className="cms-new-section" onSubmit={addCustomSection}>
-                  <strong>Add a custom section</strong>
-                  <label className="cms-input-label">Navigation label<input onChange={(event) => setNewSectionLabel(event.target.value)} required value={newSectionLabel} /></label>
-                  <label className="cms-input-label">Section title<input onChange={(event) => setNewSectionTitle(event.target.value)} required value={newSectionTitle} /></label>
-                  <label className="cms-input-label">Description<textarea onChange={(event) => setNewSectionDescription(event.target.value)} rows={2} value={newSectionDescription} /></label>
-                  <button className="cms-primary-btn" type="submit"><Plus size={14} /> Add section</button>
-                </form>
-              </section>
-
-            </aside>
-            <section className="cms-panel cms-contact-editor cms-social-profiles-panel" id="contact-editor">
-              <div className="cms-panel-heading"><div><span className="cms-section-index">PUBLIC SOCIAL PROFILES</span><h2>Social profiles</h2><p>Manage the links displayed on your portfolio. This section contains social profiles only.</p></div></div>
-              <label className="cms-input-label">Social profiles heading<input onChange={(event) => updateContact("socialTitle", event.target.value)} value={content.contact.socialTitle} /></label>
-              <label className="cms-input-label">Email address<input onChange={(event) => updateContact("email", event.target.value)} placeholder="you@example.com" type="email" value={content.contact.email} /><small>Shown on the public portfolio and used by the copy-email card.</small></label>
-              <div className="cms-social-editor-heading"><span><strong>Social profiles</strong><small>Names and valid HTTP(S) URLs are required. LinkedIn URL is optional.</small></span><button className="cms-add-link" onClick={addSocial} type="button"><Plus size={14} /> Add profile</button></div>
-              {content.contact.socials.map((social, index) => {
-                const icon = socialIconForUrl(typeof social.url === "string" ? social.url : "") ?? social.icon;
-                const selectedIcon = socialIconOptions.find((option) => option.name === icon);
-                return <div className="cms-social-editor-row" key={`social-${index}`}>
-                  <div className="cms-social-icon-field"><span>Social platform</span><button aria-label={`Choose icon for ${social.name || "social profile"}`} className="cms-social-icon-trigger" onClick={() => { setIconSearch(""); setIconPickerIndex(index); }} type="button"><SocialBrandIcon name={icon} size={17} /><span>{selectedIcon?.label ?? "Choose icon"}</span><Search size={14} /></button><small>Detected from profile URL when available.</small></div>
-                  <label className="cms-input-label">Profile name<input onChange={(event) => updateSocial(index, "name", event.target.value)} value={social.name} /></label>
-                  <label className="cms-input-label">Profile URL{isLinkedInProfile(social) ? " (optional)" : ""}<input onChange={(event) => updateSocial(index, "url", event.target.value)} placeholder={isLinkedInProfile(social) ? "https://linkedin.com/in/your-profile" : "https://instagram.com/your-profile"} type="url" value={social.url ?? ""} /><small>Logo updates automatically when you paste a supported profile URL.</small></label>
-                  <button aria-label={`Remove ${social.name || "social profile"}`} className="cms-managed-card-delete" onClick={() => removeSocial(index)} type="button"><Trash2 size={13} /></button>
-                </div>;
-              })}
-            </section>
-          </div>
-
-        </div>
-      </main>
-
-      {notice && <div className="cms-toast" role="status"><Check size={16} /> {notice}<button aria-label="Dismiss" onClick={() => setNotice("")} type="button"><X size={15} /></button></div>}
-
-      {jsonEditorOpen && <div className="cms-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setJsonEditorOpen(false); }}><section aria-labelledby="cms-json-editor-title" aria-modal="true" className="cms-modal cms-json-modal" role="dialog"><div className="cms-modal-heading"><div><span className="cms-section-index">COMPLETE PORTFOLIO DATA</span><h2 id="cms-json-editor-title">Edit all data</h2></div><button aria-label="Close JSON editor" className="cms-icon-button" onClick={() => setJsonEditorOpen(false)} type="button"><X size={18} /></button></div><form onSubmit={applyJsonChanges}><label className="cms-input-label">Portfolio JSON<textarea aria-label="Portfolio JSON data" className="cms-json-editor" onChange={(event) => { setJsonDraft(event.target.value); setJsonEditorError(""); }} spellCheck={false} value={jsonDraft} /></label>{jsonEditorError && <p className="cms-json-error" role="alert">{jsonEditorError}</p>}<p className="cms-json-help">This includes every saved portfolio field. Applying validates the data; use Save changes to publish it.</p><div className="cms-modal-actions"><button className="cms-quiet-btn" onClick={() => setJsonEditorOpen(false)} type="button">Cancel</button><button className="cms-primary-btn" type="submit">Apply changes</button></div></form></section></div>}
-
-      {editor && <div className="cms-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeEditor(); }}><section aria-labelledby="cms-modal-title" aria-modal="true" className="cms-modal" role="dialog"><div className="cms-modal-heading"><div><span className="cms-section-index">CONTENT EDITOR</span><h2 id="cms-modal-title">{editorTitle}</h2></div><button aria-label="Close editor" className="cms-icon-button" onClick={closeEditor} type="button"><X size={18} /></button></div><form onSubmit={submitEditor}>
-        {editor.kind === "project" && <>
-          <label className="cms-input-label">Project title<input autoFocus onChange={(event) => setDraft({ ...draft, title: event.target.value })} required value={draft.title} /></label>
-          <label className="cms-input-label">Ownership label <small>Shown below the title on your project card. Leave blank to use “Personal Project”.</small><input maxLength={80} onChange={(event) => setDraft({ ...draft, ownershipLabel: event.target.value })} placeholder="Personal Project" value={draft.ownershipLabel} /></label>
-          <div className="cms-gallery-upload">
-            <span><strong>System screenshots</strong><br />Add at least one image for a new project. Select several at once, or add and replace images later. PNG, JPEG, WebP, or GIF · up to 8 MB each · 30 images per project.</span>
-            <label className="cms-file-choice">Add project images<input accept="image/png,image/jpeg,image/webp,image/gif" multiple onChange={(event) => { addGalleryFiles(event.currentTarget.files); event.currentTarget.value = ""; }} type="file" /></label>
-          </div>
-          {galleryItems.length > 0 && <div className="cms-gallery-editor" aria-label="Project image gallery">
-            {galleryItems.map((item, imageIndex) => <div className={`cms-gallery-item${draft.image === item.url ? " is-thumbnail" : ""}`} key={`${item.url}-${imageIndex}`}>
-              <img alt={`Project gallery image ${imageIndex + 1}`} src={item.url} />
-              <button className="cms-gallery-thumbnail" onClick={() => setDraft((current) => ({ ...current, image: item.url }))} type="button">{draft.image === item.url ? "Thumbnail" : "Set thumbnail"}</button>
-              <div className="cms-gallery-controls"><label aria-label={`Replace image ${imageIndex + 1}`} className="cms-gallery-replace" title="Replace image"><Replace size={13} /><input accept="image/png,image/jpeg,image/webp,image/gif" aria-label={`Choose replacement image ${imageIndex + 1}`} onChange={(event) => { replaceGalleryItem(imageIndex, event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} type="file" /></label><button aria-label="Move image left" disabled={imageIndex === 0} onClick={() => moveGalleryItem(imageIndex, -1)} type="button"><MoveUp size={13} /></button><button aria-label="Move image right" disabled={imageIndex === galleryItems.length - 1} onClick={() => moveGalleryItem(imageIndex, 1)} type="button"><MoveDown size={13} /></button><button aria-label="Remove image" onClick={() => removeGalleryItem(imageIndex)} type="button"><Trash2 size={13} /></button></div>
-            </div>)}
-          </div>}
-          <label className="cms-input-label">Live link (optional) <small>Add the public URL if the project is hosted online.</small><input onChange={(event) => setDraft({ ...draft, liveUrl: event.target.value })} placeholder="https://example.com" type="url" value={draft.liveUrl} /></label>
-          <label className="cms-input-label">GitHub repository URL<input onChange={(event) => setDraft({ ...draft, githubUrl: event.target.value })} type="url" value={draft.githubUrl} /></label>
-          <label className="cms-input-label">LinkedIn post or project URL (optional)<input onChange={(event) => setDraft({ ...draft, linkedinUrl: event.target.value })} type="url" value={draft.linkedinUrl} /></label>
-          <section aria-label="Project details" className="cms-project-details-fields">
-            <div className="cms-project-details-heading">
-              <span className="cms-section-index">PROJECT CASE STUDY</span>
-              <p>Document the project story visitors can explore from your portfolio.</p>
-            </div>
-            <label className="cms-input-label">1. Project Description<textarea maxLength={10000} onChange={(event) => setDraft({ ...draft, projectDescription: event.target.value })} placeholder="Describe the project, its purpose, and what it is designed to do." rows={4} value={draft.projectDescription} /></label>
-            <label className="cms-input-label">2. Problem Statement<textarea maxLength={10000} onChange={(event) => setDraft({ ...draft, problemStatement: event.target.value })} placeholder="Explain the specific problem this project is intended to solve." rows={4} value={draft.problemStatement} /></label>
-            <label className="cms-input-label">3. Solution<textarea maxLength={10000} onChange={(event) => setDraft({ ...draft, solution: event.target.value })} placeholder="Describe how the project solves the identified problem." rows={4} value={draft.solution} /></label>
-            <label className="cms-input-label">4. How It Works<textarea maxLength={10000} onChange={(event) => setDraft({ ...draft, howItWorks: event.target.value })} placeholder="Explain the workflow and how users interact with the system." rows={4} value={draft.howItWorks} /></label>
-            <section aria-label="Technologies used" className="cms-project-technologies-field">
-              <div className="cms-project-details-heading">
-                <span className="cms-section-index">5. TECHNOLOGY STACK</span>
-                <p>Select the languages, frameworks, libraries, and databases used in this project.</p>
-              </div>
-              {selectedTechnologies.length > 0 && <div aria-label="Selected technologies" className="cms-project-technology-selected">
-                {selectedTechnologies.map((technology) => <span className="cms-project-technology-chip" key={technology.id}>
-                  {isProgrammingLanguageIcon(technology.icon)
-                    ? <ProgrammingLanguageIcon color={programmingIconColor(technology.icon, "#D4AF37")} name={technology.icon} size={16} />
-                    : <Code2 aria-hidden="true" size={16} />}
-                  {technology.name}
-                  <button aria-label={`Remove ${technology.name}`} onClick={() => setSelectedTechnologies((items) => items.filter((item) => item.id !== technology.id))} type="button"><X size={13} /></button>
-                </span>)}
-              </div>}
-              <label className="cms-project-technology-search"><Search aria-hidden="true" size={16} /><input onChange={(event) => setTechnologySearch(event.target.value)} placeholder="Search technologies..." type="search" value={technologySearch} /></label>
-              <div aria-label="Available technologies" className="cms-project-technology-options">
-                {projectTechnologyOptions.filter((technology) => technology.name.toLowerCase().includes(technologySearch.trim().toLowerCase())).map((technology) => {
-                  const selected = selectedTechnologies.some((item) => item.id === technology.id);
-                  return <button aria-pressed={selected} className={selected ? "is-selected" : ""} key={technology.id} onClick={() => setSelectedTechnologies((items) => selected
-                    ? items.filter((item) => item.id !== technology.id)
-                    : [...items, technology])} type="button">
-                    {isProgrammingLanguageIcon(technology.icon)
-                      ? <ProgrammingLanguageIcon color={programmingIconColor(technology.icon, "#D4AF37")} name={technology.icon} size={18} />
-                      : <Code2 aria-hidden="true" size={18} />}
-                    <span>{technology.name}</span>
-                    {selected && <Check aria-hidden="true" size={14} />}
-                  </button>;
-                })}
-                {projectTechnologyOptions.filter((technology) => technology.name.toLowerCase().includes(technologySearch.trim().toLowerCase())).length === 0 && <p className="cms-project-technology-empty">No technologies match your search.</p>}
-              </div>
-            </section>
-            <div className="cms-project-media-field">
-              <strong>6. Project Media</strong>
-              <p>Upload supporting images, screenshots, and MP4 or WebM demonstrations. Up to 30 files; images up to 8 MB and videos up to 50 MB each.</p>
-              <label className="cms-file-choice">Add project media<input accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" multiple onChange={(event) => { addProjectMediaFiles(event.currentTarget.files); event.currentTarget.value = ""; }} type="file" /></label>
-              {projectMediaItems.length > 0 && <div aria-label="Project media files" className="cms-project-media-grid">
-                {projectMediaItems.map((item, mediaIndex) => <div className="cms-project-media-item" key={`${item.url}-${mediaIndex}`}>
-                  {item.type === "video"
-                    ? <video muted preload="metadata" src={item.url} />
-                    : <img alt={`Project media ${mediaIndex + 1}`} src={item.url} />}
-                  <span>{item.type === "video" ? "Video" : "Image"} {mediaIndex + 1}</span>
-                  <button aria-label={`Remove project media ${mediaIndex + 1}`} onClick={() => removeProjectMediaItem(mediaIndex)} type="button"><Trash2 size={13} /></button>
-                </div>)}
-              </div>}
+                  <div className="desk-actions">
+                    {p.visible && (
+                      <a
+                        aria-label={"Preview " + p.title}
+                        title="Preview"
+                        href={"/projects/" + p.id}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <ExternalLink />
+                      </a>
+                    )}
+                    {p.liveUrl && (
+                      <a
+                        aria-label={"Live site for " + p.title}
+                        title="Live site"
+                        href={p.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <ArrowUpRight />
+                      </a>
+                    )}
+                    <button
+                      aria-label={"Duplicate " + p.title}
+                      title="Duplicate"
+                      onClick={() =>
+                        changeProjects((list) => {
+                          list.splice(index + 1, 0, {
+                            ...p,
+                            id: p.id.slice(0, 90) + "-" + crypto.randomUUID().slice(0, 6),
+                            title: p.title + " (Copy)",
+                          });
+                        })
+                      }
+                    >
+                      <Copy />
+                    </button>
+                    {actions("project", index, p.title)}
+                  </div>
+                </article>
+              ))}
+              {!visibleProjects.length && <p className="desk-empty">No matching projects.</p>}
             </div>
           </section>
-        </>}
-        {editor.kind === "skill" && <><label className="cms-input-label">Skill name<input autoFocus onChange={(event) => setDraft({ ...draft, name: event.target.value })} required value={draft.name} /></label><div className="cms-skill-icon-field"><span>Language, framework, or database icon</span><button aria-label="Choose technology icon" className="cms-social-icon-trigger" onClick={() => { setIconSearch(""); setSkillIconPickerOpen(true); }} type="button">{isProgrammingLanguageIcon(draft.icon) ? <ProgrammingLanguageIcon name={draft.icon} size={18} /> : <Code2 size={18} />}<span>{programmingIconOptions.find((option) => option.name === draft.icon)?.label ?? "Choose an icon"}</span><Search size={14} /></button><small>Search and select the matching technology logo.</small></div><div className="cms-form-row"><label className="cms-input-label">Proficiency (%)<input max="100" min="0" onChange={(event) => setDraft({ ...draft, level: event.target.value })} required type="number" value={draft.level} /></label><label className="cms-input-label">Category<select onChange={(event) => setDraft({ ...draft, category: event.target.value })} required value={draft.category}><option value="Frontend">Frontend</option><option value="Backend">Backend</option><option value="Databases">Databases</option><option value="Tools">Tools</option><option value="Mobile App">Mobile App</option></select></label></div><label className="cms-input-label">Accent color<input onChange={(event) => setDraft({ ...draft, color: event.target.value })} type="color" value={draft.color} /></label></>}
-        {editor.kind === "experience" && <>
-          <label className="cms-input-label">Role or title<input autoFocus onChange={(event) => setDraft({ ...draft, role: event.target.value })} required value={draft.role} /></label>
-          <div className="cms-form-row"><label className="cms-input-label">Company<input onChange={(event) => setDraft({ ...draft, company: event.target.value })} required value={draft.company} /></label><label className="cms-input-label">Date range<input onChange={(event) => setDraft({ ...draft, year: event.target.value })} required value={draft.year} /></label></div>
-          <label className="cms-input-label">Location<input onChange={(event) => setDraft({ ...draft, location: event.target.value })} value={draft.location} /></label>
-          <label className="cms-input-label">Description<textarea onChange={(event) => setDraft({ ...draft, desc: event.target.value })} required rows={4} value={draft.desc} /></label>
-          <label className="cms-input-label">Workplace photo URL <small>Optional if uploading an image from your files.</small><input onChange={(event) => setDraft({ ...draft, image: event.target.value })} type="url" value={draft.image.startsWith("blob:") ? "" : draft.image} /></label>
-          <label className="cms-input-label">Upload workplace photo<span className="cms-file-choice">Choose workplace photo<input accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { addExperienceImage(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} type="file" /></span><small>PNG, JPEG, WebP, or GIF · max 8 MB</small></label>
-          {experienceImage && <div className="cms-certificate-upload-preview"><img alt="Workplace photo preview" src={experienceImage.url} /><span>Workplace photo ready</span></div>}
-        </>}
-        {editor.kind === "certificate" && <>
-          <label className="cms-input-label">Certificate title<input autoFocus onChange={(event) => setDraft({ ...draft, title: event.target.value })} required value={draft.title} /></label>
-          <div className="cms-form-row">
-            <label className="cms-input-label">Issued by<input onChange={(event) => setDraft({ ...draft, issuer: event.target.value })} required value={draft.issuer} /></label>
-            <label className="cms-input-label">Year or date<input onChange={(event) => setDraft({ ...draft, year: event.target.value })} required value={draft.year} /></label>
+        )}
+        {page === "skills" && (
+          <section>
+            {heading("Skills", "Manage the technologies shown on your portfolio.", "skill")}
+            <div className="desk-tools">
+              {filters(skillCategories, skillFilter, setSkillFilter)}
+              {search("skills")}
+            </div>
+            <div className="desk-list">
+              {visibleSkills.map(({ skill, index }) => (
+                <article className="record-line" key={index}>
+                  {isProgrammingLanguageIcon(skill.icon) ? (
+                    <ProgrammingLanguageIcon name={skill.icon} size={19} color="currentColor" />
+                  ) : (
+                    <Code2 />
+                  )}
+                  <div className="desk-title">
+                    <strong>{skill.name}</strong>
+                    <small>{skill.category}</small>
+                  </div>
+                  <span className="desk-tag">{skill.level}</span>
+                  <div className="desk-actions">{actions("skill", index, skill.name)}</div>
+                </article>
+              ))}
+              {!visibleSkills.length && <p className="desk-empty">No matching skills.</p>}
+            </div>
+          </section>
+        )}
+        {(page === "experience" || page === "certificates") && (
+          <section>
+            {page === "experience"
+              ? heading(
+                  "Experience",
+                  "Manage your roles and arrange them in the order visitors see.",
+                  "experience",
+                )
+              : heading(
+                  "Certificates",
+                  "Manage your degrees, certificates and verification links.",
+                  "certificate",
+                )}
+            <div className="desk-list">
+              {(page === "experience" ? experiences : certificates).map((item, index) => {
+                const job = "role" in item;
+                const kind = job ? "experience" : "certificate";
+                const name = job ? item.company || item.role : item.title;
+                const subtitle = job ? (item.company ? item.role : item.location) : item.issuer;
+                return (
+                  <article className="record-line" key={index} {...drag(kind, index)}>
+                    {order(kind, index, job ? experiences.length : certificates.length, name)}
+                    <div className="desk-title">
+                      <strong>{name}</strong>
+                      {subtitle && <span> · {subtitle}</span>}
+                      <small>{item.year}</small>
+                    </div>
+                    {item.image && <img src={item.image} alt="" draggable={false} />}
+                    <div className="desk-actions">
+                      <a
+                        title="Preview"
+                        aria-label={"Preview " + name}
+                        href={(job ? "/experiences/" : "/certificates/") + index}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <ExternalLink />
+                      </a>
+                      {actions(kind, index, name)}
+                    </div>
+                  </article>
+                );
+              })}
+              {!(page === "experience" ? experiences : certificates).length && (
+                <p className="desk-empty">No entries yet.</p>
+              )}
+            </div>
+          </section>
+        )}
+        {page === "profile" && (
+          <div className="profile-fields">
+            <h1>Profile</h1>
+            <section className="cms-panel cms-profile-picture-panel" id="profile-picture">
+              <div className="cms-panel-heading">
+                <div>
+                  <span className="cms-section-index">PROFILE IMAGE</span>
+                  <h2>Profile photo</h2>
+                  <p>Upload or replace the image shown on your public profile.</p>
+                </div>
+              </div>
+              <div className="cms-profile-picture-preview">
+                {content.about.photo ? (
+                  <img alt="Current profile picture" src={content.about.photo} />
+                ) : (
+                  <span>{content.about.profileName.slice(0, 1).toUpperCase()}</span>
+                )}
+              </div>
+              <label className="cms-input-label">
+                Profile photo
+                <span className="cms-file-choice">
+                  Choose profile photo from files
+                  <input
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    onChange={(event) => {
+                      void uploadProfileImage("photo", event.currentTarget.files?.[0]);
+                      event.currentTarget.value = "";
+                    }}
+                    type="file"
+                  />
+                </span>
+              </label>
+              <small className="cms-upload-help">
+                PNG, JPEG, WebP, or GIF · max 8 MB. Upload, then save your changes.
+              </small>
+              <label className="cms-input-label">
+                Image URL
+                <input
+                  onChange={(event) =>
+                    updateContent((current) => ({
+                      ...current,
+                      about: { ...current.about, photo: event.target.value },
+                    }))
+                  }
+                  type="text"
+                  value={content.about.photo}
+                />
+              </label>
+              {content.about.photo && (
+                <button
+                  className="cms-quiet-btn cms-remove-photo"
+                  onClick={() =>
+                    updateContent((current) => ({ ...current, about: { ...current.about, photo: "" } }))
+                  }
+                  type="button"
+                >
+                  <Trash2 size={13} /> Remove picture
+                </button>
+              )}
+            </section>
+
+            <section className="cms-panel" id="profile-cv">
+              <div className="cms-panel-heading">
+                <div>
+                  <span className="cms-section-index">PROFILE DOCUMENT</span>
+                  <h2>CV / Resume</h2>
+                  <p>Upload the PDF visitors can download from your profile.</p>
+                </div>
+              </div>
+              <label className="cms-input-label">
+                Upload CV
+                <span className="cms-file-choice">
+                  Choose CV PDF
+                  <input
+                    accept="application/pdf,.pdf"
+                    onChange={(event) => {
+                      void uploadCv(event.currentTarget.files?.[0]);
+                      event.currentTarget.value = "";
+                    }}
+                    type="file"
+                  />
+                </span>
+              </label>
+              <small className="cms-upload-help">PDF · max 10 MB. Upload, then save your changes.</small>
+              {content.about.cvUrl && (
+                <div className="cms-certificate-upload-preview">
+                  <span>CV uploaded and ready to publish</span>
+                  <a className="cms-quiet-btn" download="cv.pdf" href={content.about.cvUrl}>
+                    <Download size={13} /> Download current CV
+                  </a>
+                  <button
+                    className="cms-quiet-btn"
+                    onClick={() =>
+                      updateContent((current) => ({
+                        ...current,
+                        about: { ...current.about, cvUrl: "" },
+                      }))
+                    }
+                    type="button"
+                  >
+                    <Trash2 size={13} /> Remove CV
+                  </button>
+                </div>
+              )}
+            </section>
+
+            <section className="cms-panel cms-config-panel" id="configuration">
+              <div className="cms-aside-heading">
+                <span className="cms-section-index">PORTFOLIO PROFILE</span>
+                <button
+                  className="cms-icon-button"
+                  aria-label="Save profile"
+                  disabled={saved || busy}
+                  onClick={save}
+                  title="Save changes"
+                  type="button"
+                >
+                  <Check size={16} />
+                </button>
+              </div>
+              <h2>About me</h2>
+              <p>Edit the About section and profile details shown on your portfolio.</p>
+              <label className="cms-input-label">
+                Project section description
+                <RichTextEditor
+                  label="Project section description"
+                  value={content.projectsSection.description}
+                  onChange={(html) =>
+                    updateContent((current) => ({
+                      ...current,
+                      projectsSection: { ...current.projectsSection, description: html },
+                    }))
+                  }
+                />
+              </label>
+              <label className="cms-input-label">
+                Introduction
+                <RichTextEditor
+                  label="Introduction"
+                  value={content.about.profileDescription}
+                  onChange={(html) =>
+                    updateContent((current) => ({
+                      ...current,
+                      about: { ...current.about, profileDescription: html },
+                    }))
+                  }
+                />
+              </label>
+              <label className="cms-input-label">
+                Short About me text
+                <RichTextEditor
+                  label="Short About me text"
+                  wordLimit={1000}
+                  value={content.about.bio}
+                  onChange={(html) =>
+                    updateContent((current) => ({ ...current, about: { ...current.about, bio: html } }))
+                  }
+                />
+                <small className="cms-char-count cms-rich-word-count">
+                  {countRichTextWords(content.about.bio)} / 1000 words
+                </small>
+              </label>
+              <label className="cms-input-label">
+                About section label
+                <input
+                  onChange={(event) =>
+                    updateContent((current) => ({
+                      ...current,
+                      about: { ...current.about, label: event.target.value },
+                    }))
+                  }
+                  value={content.about.label}
+                />
+              </label>
+              <label className="cms-input-label">
+                About me heading
+                <input
+                  onChange={(event) =>
+                    updateContent((current) => ({
+                      ...current,
+                      about: {
+                        ...current.about,
+                        title: event.target.value,
+                        bioTitle: event.target.value,
+                      },
+                    }))
+                  }
+                  value={content.about.bioTitle || content.about.title}
+                />
+              </label>
+              <label className="cms-input-label">
+                Display name
+                <input
+                  onChange={(event) =>
+                    updateContent((current) => ({
+                      ...current,
+                      about: { ...current.about, profileName: event.target.value },
+                      hero: { ...current.hero, brand: `${event.target.value} Portfolio` },
+                    }))
+                  }
+                  value={content.about.profileName}
+                />
+              </label>
+              <label className="cms-input-label">
+                Professional title
+                <input
+                  onChange={(event) =>
+                    updateContent((current) => ({
+                      ...current,
+                      about: { ...current.about, profileRole: event.target.value },
+                    }))
+                  }
+                  value={content.about.profileRole}
+                />
+              </label>
+              <label className="cms-input-label">
+                Location
+                <input
+                  onChange={(event) =>
+                    updateContent((current) => ({
+                      ...current,
+                      about: { ...current.about, location: event.target.value },
+                      contact: { ...current.contact, location: event.target.value },
+                    }))
+                  }
+                  value={content.about.location}
+                />
+              </label>
+              <div className="cms-form-row">
+                <label className="cms-input-label">
+                  Snapshot label
+                  <input
+                    onChange={(event) =>
+                      updateContent((current) => ({
+                        ...current,
+                        about: { ...current.about, snapshotLabel: event.target.value },
+                      }))
+                    }
+                    value={content.about.snapshotLabel ?? ""}
+                  />
+                </label>
+                <label className="cms-input-label">
+                  Snapshot title
+                  <input
+                    onChange={(event) =>
+                      updateContent((current) => ({
+                        ...current,
+                        about: { ...current.about, snapshotTitle: event.target.value },
+                      }))
+                    }
+                    value={content.about.snapshotTitle ?? ""}
+                  />
+                </label>
+              </div>
+              <label className="cms-input-label">
+                Projects summary label
+                <input
+                  onChange={(event) =>
+                    updateContent((current) => ({
+                      ...current,
+                      about: { ...current.about, projectCountLabel: event.target.value },
+                    }))
+                  }
+                  value={content.about.projectCountLabel ?? ""}
+                />
+              </label>
+              <label className="cms-input-label">
+                Skills summary label
+                <input
+                  onChange={(event) =>
+                    updateContent((current) => ({
+                      ...current,
+                      about: { ...current.about, skillCountLabel: event.target.value },
+                    }))
+                  }
+                  value={content.about.skillCountLabel ?? ""}
+                />
+              </label>
+              <label className="cms-input-label">
+                Social summary label
+                <input
+                  onChange={(event) =>
+                    updateContent((current) => ({
+                      ...current,
+                      about: { ...current.about, socialCountLabel: event.target.value },
+                    }))
+                  }
+                  value={content.about.socialCountLabel ?? ""}
+                />
+              </label>
+            </section>
           </div>
-          <label className="cms-input-label">Short description<textarea maxLength={500} onChange={(event) => setDraft({ ...draft, description: event.target.value })} rows={3} value={draft.description} /></label>
-          <label className="cms-input-label">Certificate URL <small>Optional link to the certificate or verification page.</small><input maxLength={2000} onChange={(event) => setDraft({ ...draft, certificateUrl: event.target.value })} type="url" value={draft.certificateUrl} /></label>
-          <label className="cms-input-label">Certificate image URL <small>Optional when uploading a file.</small><input onChange={(event) => setDraft({ ...draft, image: event.target.value })} type="url" value={draft.image.startsWith("blob:") ? "" : draft.image} /></label>
-          <label className="cms-input-label">Upload certificate from your files<span className="cms-file-choice">Choose certificate image<input accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { addCertificateImage(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} type="file" /></span><small>PNG, JPEG, WebP, or GIF · max 8 MB</small></label>
-          {certificateImage && <div className="cms-certificate-upload-preview"><img alt="Certificate upload preview" src={certificateImage.url} /><span>Ready to save</span></div>}
-        </>}
-        <div className="cms-modal-actions"><button className="cms-quiet-btn" onClick={closeEditor} type="button">Cancel</button><button className="cms-primary-btn" disabled={busy} type="submit">{busy ? "Uploading..." : editor.index === null ? "Add to portfolio" : "Save item"}</button></div>
-      </form></section></div>}
-      {iconPickerIndex !== null && <div className="cms-modal-backdrop cms-social-icon-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setIconPickerIndex(null); }}><section aria-labelledby="cms-social-icon-title" aria-modal="true" className="cms-modal cms-social-icon-dialog" role="dialog"><div className="cms-modal-heading"><div><span className="cms-section-index">SOCIAL PROFILE ICON</span><h2 id="cms-social-icon-title">Choose a platform</h2></div><button aria-label="Close icon picker" className="cms-icon-button" onClick={() => setIconPickerIndex(null)} type="button"><X size={18} /></button></div><label className="cms-social-icon-search"><Search aria-hidden="true" size={17} /><input autoFocus onChange={(event) => setIconSearch(event.target.value)} placeholder="Search social media..." type="search" value={iconSearch} /></label><div aria-label="Available social platforms" className="cms-social-icon-grid">{socialIconOptions.filter((option) => option.label.toLowerCase().includes(iconSearch.trim().toLowerCase())).map((option) => <button aria-pressed={content.contact.socials[iconPickerIndex]?.icon === option.name} className={content.contact.socials[iconPickerIndex]?.icon === option.name ? "is-selected" : ""} key={option.name} onClick={() => { updateSocial(iconPickerIndex, "icon", option.name); setIconPickerIndex(null); }} type="button"><SocialBrandIcon name={option.name} size={20} /><span>{option.label}</span></button>)}</div>{socialIconOptions.filter((option) => option.label.toLowerCase().includes(iconSearch.trim().toLowerCase())).length === 0 && <p className="cms-social-icon-empty">No icons match your search.</p>}</section></div>}
-      {skillIconPickerOpen && <div className="cms-modal-backdrop cms-social-icon-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSkillIconPickerOpen(false); }}><section aria-labelledby="cms-skill-icon-title" aria-modal="true" className="cms-modal cms-social-icon-dialog" role="dialog"><div className="cms-modal-heading"><div><span className="cms-section-index">TECHNICAL SKILL ICON</span><h2 id="cms-skill-icon-title">Choose a technology</h2></div><button aria-label="Close skill icon picker" className="cms-icon-button" onClick={() => setSkillIconPickerOpen(false)} type="button"><X size={18} /></button></div><label className="cms-social-icon-search"><Search aria-hidden="true" size={17} /><input autoFocus onChange={(event) => setIconSearch(event.target.value)} placeholder="Search languages, frameworks, and databases..." type="search" value={iconSearch} /></label><div aria-label="Available technology icons" className="cms-social-icon-grid">{programmingIconOptions.filter((option) => option.label.toLowerCase().includes(iconSearch.trim().toLowerCase())).map((option) => <button aria-pressed={draft.icon === option.name} className={draft.icon === option.name ? "is-selected" : ""} key={option.name} onClick={() => { setDraft((current) => ({ ...current, icon: option.name })); setSkillIconPickerOpen(false); }} type="button">{isProgrammingLanguageIcon(option.name) ? <ProgrammingLanguageIcon name={option.name} size={20} /> : <Code2 size={20} />}<span>{option.label}</span></button>)}</div>{programmingIconOptions.filter((option) => option.label.toLowerCase().includes(iconSearch.trim().toLowerCase())).length === 0 && <p className="cms-social-icon-empty">No icons match your search.</p>}</section></div>}
+        )}
+        {page === "sections" && (
+          <section className="cms-panel cms-section-manager" id="sections">
+            <div className="cms-panel-heading">
+              <div>
+                <span className="cms-section-index">PORTFOLIO STRUCTURE</span>
+                <h2>Sections</h2>
+                <p>Reorder, rename, show or hide each public section.</p>
+              </div>
+            </div>
+            <div className="cms-section-list">
+              {sectionRows.map((section) => {
+                const navigationIndex = content.navigation.findIndex((item) => item.id === section.id);
+                return (
+                  <article className="cms-managed-section" key={section.id}>
+                    <div className="cms-managed-section-head">
+                      <label>
+                        <input
+                          checked={section.enabled}
+                          onChange={() => toggleSection(section.id, section.label)}
+                          type="checkbox"
+                        />
+                        <span>{section.enabled ? "Visible" : "Hidden"}</span>
+                      </label>
+                      <strong>{section.id}</strong>
+                      <div>
+                        <button
+                          aria-label={`Move ${section.label} up`}
+                          disabled={navigationIndex <= 0}
+                          onClick={() => moveSection(section.id, -1)}
+                          type="button"
+                        >
+                          <MoveUp size={13} />
+                        </button>
+                        <button
+                          aria-label={`Move ${section.label} down`}
+                          disabled={
+                            navigationIndex < 0 || navigationIndex >= content.navigation.length - 1
+                          }
+                          onClick={() => moveSection(section.id, 1)}
+                          type="button"
+                        >
+                          <MoveDown size={13} />
+                        </button>
+                        {section.customSection && (
+                          <button
+                            aria-label={`Delete ${section.label}`}
+                            onClick={() => removeCustomSection(section.id)}
+                            type="button"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <label className="cms-input-label">
+                      Navigation label
+                      <input
+                        onChange={(event) => updateSectionLabel(section.id, event.target.value)}
+                        value={section.label}
+                      />
+                    </label>
+                    <label className="cms-input-label">
+                      Section title
+                      <input
+                        onChange={(event) => updateSectionText(section.id, "title", event.target.value)}
+                        value={section.title}
+                      />
+                    </label>
+                    {(section.description || ["home", "languages", "contacts"].includes(section.id)) && (
+                      <label className="cms-input-label">
+                        Section description
+                        <RichTextEditor
+                          label={`Section description: ${section.label}`}
+                          value={section.description}
+                          onChange={(html) => updateSectionText(section.id, "description", html)}
+                        />
+                      </label>
+                    )}
+                    {section.customSection && (
+                      <div className="cms-custom-cards">
+                        <div className="cms-managed-cards-heading">
+                          <strong>Section cards</strong>
+                          <button
+                            className="cms-add-link"
+                            onClick={() => addCustomCard(section.id)}
+                            type="button"
+                          >
+                            <Plus size={13} /> Add card
+                          </button>
+                        </div>
+                        {section.customSection.cards.map((card, cardIndex) => (
+                          <div className="cms-managed-card" key={`${section.id}-${cardIndex}`}>
+                            <button
+                              aria-label={`Delete ${card.title || "section card"}`}
+                              className="cms-managed-card-delete"
+                              onClick={() => removeCustomCard(section.id, cardIndex)}
+                              type="button"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                            <label className="cms-input-label">
+                              Card title
+                              <input
+                                onChange={(event) =>
+                                  updateCustomCard(section.id, cardIndex, "title", event.target.value)
+                                }
+                                value={card.title}
+                              />
+                            </label>
+                            <label className="cms-input-label">
+                              Card description
+                              <textarea
+                                onChange={(event) =>
+                                  updateCustomCard(
+                                    section.id,
+                                    cardIndex,
+                                    "description",
+                                    event.target.value,
+                                  )
+                                }
+                                rows={2}
+                                value={card.description}
+                              />
+                            </label>
+                            <label className="cms-input-label">
+                              Image URL
+                              <input
+                                onChange={(event) =>
+                                  updateCustomCard(section.id, cardIndex, "image", event.target.value)
+                                }
+                                type="url"
+                                value={card.image}
+                              />
+                            </label>
+                            <label className="cms-input-label">
+                              Tags
+                              <input
+                                onChange={(event) =>
+                                  updateCustomCard(section.id, cardIndex, "tags", event.target.value)
+                                }
+                                value={card.tags.join(", ")}
+                              />
+                            </label>
+                            <label className="cms-input-label">
+                              Link URL
+                              <input
+                                onChange={(event) =>
+                                  updateCustomCard(section.id, cardIndex, "link", event.target.value)
+                                }
+                                type="url"
+                                value={card.link}
+                              />
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+            <form className="cms-new-section" onSubmit={addCustomSection}>
+              <strong>Add a custom section</strong>
+              <label className="cms-input-label">
+                Navigation label
+                <input
+                  onChange={(event) => setNewSectionLabel(event.target.value)}
+                  required
+                  value={newSectionLabel}
+                />
+              </label>
+              <label className="cms-input-label">
+                Section title
+                <input
+                  onChange={(event) => setNewSectionTitle(event.target.value)}
+                  required
+                  value={newSectionTitle}
+                />
+              </label>
+              <label className="cms-input-label">
+                Description
+                <textarea
+                  onChange={(event) => setNewSectionDescription(event.target.value)}
+                  rows={2}
+                  value={newSectionDescription}
+                />
+              </label>
+              <button className="cms-primary-btn" type="submit">
+                <Plus size={14} /> Add section
+              </button>
+            </form>
+          </section>
+        )}
+        {page === "socials" && (
+          <section
+            className="cms-panel cms-contact-editor cms-social-profiles-panel"
+            id="contact-editor"
+          >
+            <div className="cms-panel-heading">
+              <div>
+                <span className="cms-section-index">PUBLIC SOCIAL PROFILES</span>
+                <h2>Social profiles</h2>
+                <p>
+                  Manage the links displayed on your portfolio. This section contains social profiles
+                  only.
+                </p>
+              </div>
+            </div>
+            <label className="cms-input-label">
+              Social profiles heading
+              <input
+                onChange={(event) => updateContact("socialTitle", event.target.value)}
+                value={content.contact.socialTitle}
+              />
+            </label>
+            <label className="cms-input-label">
+              Email address
+              <input
+                onChange={(event) => updateContact("email", event.target.value)}
+                placeholder="you@example.com"
+                type="email"
+                value={content.contact.email}
+              />
+              <small>Shown on the public portfolio and used by the copy-email card.</small>
+            </label>
+            <div className="cms-social-editor-heading">
+              <span>
+                <strong>Social profiles</strong>
+                <small>Names and valid HTTP(S) URLs are required. LinkedIn URL is optional.</small>
+              </span>
+              <button className="cms-add-link" onClick={addSocial} type="button">
+                <Plus size={14} /> Add profile
+              </button>
+            </div>
+            {content.contact.socials.map((social, index) => {
+              const icon =
+                socialIconForUrl(typeof social.url === "string" ? social.url : "") ?? social.icon;
+              const selectedIcon = socialIconOptions.find((option) => option.name === icon);
+              return (
+                <div className="cms-social-editor-row" key={`social-${index}`}>
+                  <div className="cms-social-icon-field">
+                    <span>Social platform</span>
+                    <button
+                      aria-label={`Choose icon for ${social.name || "social profile"}`}
+                      className="cms-social-icon-trigger"
+                      onClick={() => {
+                        setIconSearch("");
+                        setIconPickerIndex(index);
+                      }}
+                      type="button"
+                    >
+                      <SocialBrandIcon name={icon} size={17} />
+                      <span>{selectedIcon?.label ?? "Choose icon"}</span>
+                      <Search size={14} />
+                    </button>
+                    <small>Detected from profile URL when available.</small>
+                  </div>
+                  <label className="cms-input-label">
+                    Profile name
+                    <input
+                      onChange={(event) => updateSocial(index, "name", event.target.value)}
+                      value={social.name}
+                    />
+                  </label>
+                  <label className="cms-input-label">
+                    Profile URL{isLinkedInProfile(social) ? " (optional)" : ""}
+                    <input
+                      onChange={(event) => updateSocial(index, "url", event.target.value)}
+                      placeholder={
+                        isLinkedInProfile(social)
+                          ? "https://linkedin.com/in/your-profile"
+                          : "https://instagram.com/your-profile"
+                      }
+                      type="url"
+                      value={social.url ?? ""}
+                    />
+                    <small>Logo updates automatically when you paste a supported profile URL.</small>
+                  </label>
+                  <button
+                    aria-label={`Remove ${social.name || "social profile"}`}
+                    className="cms-managed-card-delete"
+                    onClick={() => removeSocial(index)}
+                    type="button"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              );
+            })}
+          </section>
+        )}
+      </Workspace>
+      {notice && (
+        <div className="cms-toast" role="status">
+          <Check size={16} /> {notice}
+          <button aria-label="Dismiss" onClick={() => setNotice("")} type="button">
+            <X size={15} />
+          </button>
+        </div>
+      )}
+
+      {jsonEditorOpen && (
+        <div
+          className="cms-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setJsonEditorOpen(false);
+          }}
+        >
+          <section
+            aria-labelledby="cms-json-editor-title"
+            aria-modal="true"
+            className="cms-modal cms-json-modal"
+            role="dialog"
+          >
+            <div className="cms-modal-heading">
+              <div>
+                <span className="cms-section-index">COMPLETE PORTFOLIO DATA</span>
+                <h2 id="cms-json-editor-title">Edit all data</h2>
+              </div>
+              <button
+                aria-label="Close JSON editor"
+                className="cms-icon-button"
+                onClick={() => setJsonEditorOpen(false)}
+                type="button"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={applyJsonChanges}>
+              <label className="cms-input-label">
+                Portfolio JSON
+                <textarea
+                  aria-label="Portfolio JSON data"
+                  className="cms-json-editor"
+                  onChange={(event) => {
+                    setJsonDraft(event.target.value);
+                    setJsonEditorError("");
+                  }}
+                  spellCheck={false}
+                  value={jsonDraft}
+                />
+              </label>
+              {jsonEditorError && (
+                <p className="cms-json-error" role="alert">
+                  {jsonEditorError}
+                </p>
+              )}
+              <p className="cms-json-help">
+                This includes every saved portfolio field. Applying validates the data; use Save changes
+                to publish it.
+              </p>
+              <div className="cms-modal-actions">
+                <button className="cms-quiet-btn" onClick={() => setJsonEditorOpen(false)} type="button">
+                  Cancel
+                </button>
+                <button className="cms-primary-btn" type="submit">
+                  Apply changes
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {editor && (
+        <div
+          className="cms-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeEditor();
+          }}
+        >
+          <section
+            aria-labelledby="cms-modal-title"
+            aria-modal="true"
+            className="cms-modal"
+            role="dialog"
+          >
+            <div className="cms-modal-heading">
+              <div>
+                <span className="cms-section-index">CONTENT EDITOR</span>
+                <h2 id="cms-modal-title">{editorTitle}</h2>
+              </div>
+              <button
+                aria-label="Close editor"
+                className="cms-icon-button"
+                onClick={closeEditor}
+                type="button"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={submitEditor}>
+              {editor.kind === "project" && (
+                <>
+                  <label className="cms-input-label">
+                    Project title
+                    <input
+                      autoFocus
+                      onChange={(event) => setDraft({ ...draft, title: event.target.value })}
+                      required
+                      value={draft.title}
+                    />
+                  </label>
+                  <label className="cms-input-label">
+                    Ownership label{" "}
+                    <small>
+                      Shown below the title on your project card. Leave blank to use “Personal Project”.
+                    </small>
+                    <input
+                      maxLength={80}
+                      onChange={(event) => setDraft({ ...draft, ownershipLabel: event.target.value })}
+                      placeholder="Personal Project"
+                      value={draft.ownershipLabel}
+                    />
+                  </label>
+                  <div className="cms-gallery-upload">
+                    <span>
+                      <strong>System screenshots</strong>
+                      <br />
+                      Add at least one image for a new project. Select several at once, or add and
+                      replace images later. PNG, JPEG, WebP, or GIF · up to 8 MB each · 30 images per
+                      project.
+                    </span>
+                    <label className="cms-file-choice">
+                      Add project images
+                      <input
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        multiple
+                        onChange={(event) => {
+                          addGalleryFiles(event.currentTarget.files);
+                          event.currentTarget.value = "";
+                        }}
+                        type="file"
+                      />
+                    </label>
+                  </div>
+                  {galleryItems.length > 0 && (
+                    <div className="cms-gallery-editor" aria-label="Project image gallery">
+                      {galleryItems.map((item, imageIndex) => (
+                        <div
+                          className={`cms-gallery-item${draft.image === item.url ? " is-thumbnail" : ""}`}
+                          key={`${item.url}-${imageIndex}`}
+                        >
+                          <img alt={`Project gallery image ${imageIndex + 1}`} src={item.url} />
+                          <button
+                            className="cms-gallery-thumbnail"
+                            onClick={() => setDraft((current) => ({ ...current, image: item.url }))}
+                            type="button"
+                          >
+                            {draft.image === item.url ? "Thumbnail" : "Set thumbnail"}
+                          </button>
+                          <div className="cms-gallery-controls">
+                            <label
+                              aria-label={`Replace image ${imageIndex + 1}`}
+                              className="cms-gallery-replace"
+                              title="Replace image"
+                            >
+                              <Replace size={13} />
+                              <input
+                                accept="image/png,image/jpeg,image/webp,image/gif"
+                                aria-label={`Choose replacement image ${imageIndex + 1}`}
+                                onChange={(event) => {
+                                  replaceGalleryItem(imageIndex, event.currentTarget.files?.[0]);
+                                  event.currentTarget.value = "";
+                                }}
+                                type="file"
+                              />
+                            </label>
+                            <button
+                              aria-label="Move image left"
+                              disabled={imageIndex === 0}
+                              onClick={() => moveGalleryItem(imageIndex, -1)}
+                              type="button"
+                            >
+                              <MoveUp size={13} />
+                            </button>
+                            <button
+                              aria-label="Move image right"
+                              disabled={imageIndex === galleryItems.length - 1}
+                              onClick={() => moveGalleryItem(imageIndex, 1)}
+                              type="button"
+                            >
+                              <MoveDown size={13} />
+                            </button>
+                            <button
+                              aria-label="Remove image"
+                              onClick={() => removeGalleryItem(imageIndex)}
+                              type="button"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <label className="cms-input-label">
+                    Live link (optional){" "}
+                    <small>Add the public URL if the project is hosted online.</small>
+                    <input
+                      onChange={(event) => setDraft({ ...draft, liveUrl: event.target.value })}
+                      placeholder="https://example.com"
+                      type="url"
+                      value={draft.liveUrl}
+                    />
+                  </label>
+                  <label className="cms-input-label">
+                    GitHub repository URL
+                    <input
+                      onChange={(event) => setDraft({ ...draft, githubUrl: event.target.value })}
+                      type="url"
+                      value={draft.githubUrl}
+                    />
+                  </label>
+                  <label className="cms-input-label">
+                    LinkedIn post or project URL (optional)
+                    <input
+                      onChange={(event) => setDraft({ ...draft, linkedinUrl: event.target.value })}
+                      type="url"
+                      value={draft.linkedinUrl}
+                    />
+                  </label>
+                  <section aria-label="Project details" className="cms-project-details-fields">
+                    <div className="cms-project-details-heading">
+                      <span className="cms-section-index">PROJECT CASE STUDY</span>
+                      <p>Document the project story visitors can explore from your portfolio.</p>
+                    </div>
+                    <label className="cms-input-label">
+                      1. Project Description
+                      <textarea
+                        maxLength={10000}
+                        onChange={(event) =>
+                          setDraft({ ...draft, projectDescription: event.target.value })
+                        }
+                        placeholder="Describe the project, its purpose, and what it is designed to do."
+                        rows={4}
+                        value={draft.projectDescription}
+                      />
+                    </label>
+                    <label className="cms-input-label">
+                      2. Problem Statement
+                      <textarea
+                        maxLength={10000}
+                        onChange={(event) =>
+                          setDraft({ ...draft, problemStatement: event.target.value })
+                        }
+                        placeholder="Explain the specific problem this project is intended to solve."
+                        rows={4}
+                        value={draft.problemStatement}
+                      />
+                    </label>
+                    <label className="cms-input-label">
+                      3. Solution
+                      <textarea
+                        maxLength={10000}
+                        onChange={(event) => setDraft({ ...draft, solution: event.target.value })}
+                        placeholder="Describe how the project solves the identified problem."
+                        rows={4}
+                        value={draft.solution}
+                      />
+                    </label>
+                    <label className="cms-input-label">
+                      4. How It Works
+                      <textarea
+                        maxLength={10000}
+                        onChange={(event) => setDraft({ ...draft, howItWorks: event.target.value })}
+                        placeholder="Explain the workflow and how users interact with the system."
+                        rows={4}
+                        value={draft.howItWorks}
+                      />
+                    </label>
+                    <section aria-label="Technologies used" className="cms-project-technologies-field">
+                      <div className="cms-project-details-heading">
+                        <span className="cms-section-index">5. TECHNOLOGY STACK</span>
+                        <p>
+                          Select the languages, frameworks, libraries, and databases used in this
+                          project.
+                        </p>
+                      </div>
+                      {selectedTechnologies.length > 0 && (
+                        <div
+                          aria-label="Selected technologies"
+                          className="cms-project-technology-selected"
+                        >
+                          {selectedTechnologies.map((technology) => (
+                            <span className="cms-project-technology-chip" key={technology.id}>
+                              {isProgrammingLanguageIcon(technology.icon) ? (
+                                <ProgrammingLanguageIcon
+                                  color={programmingIconColor(technology.icon, "#D4AF37")}
+                                  name={technology.icon}
+                                  size={16}
+                                />
+                              ) : (
+                                <Code2 aria-hidden="true" size={16} />
+                              )}
+                              {technology.name}
+                              <button
+                                aria-label={`Remove ${technology.name}`}
+                                onClick={() =>
+                                  setSelectedTechnologies((items) =>
+                                    items.filter((item) => item.id !== technology.id),
+                                  )
+                                }
+                                type="button"
+                              >
+                                <X size={13} />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <label className="cms-project-technology-search">
+                        <Search aria-hidden="true" size={16} />
+                        <input
+                          onChange={(event) => setTechnologySearch(event.target.value)}
+                          placeholder="Search technologies..."
+                          type="search"
+                          value={technologySearch}
+                        />
+                      </label>
+                      <div
+                        aria-label="Available technologies"
+                        className="cms-project-technology-options"
+                      >
+                        {projectTechnologyOptions
+                          .filter((technology) =>
+                            technology.name
+                              .toLowerCase()
+                              .includes(technologySearch.trim().toLowerCase()),
+                          )
+                          .map((technology) => {
+                            const selected = selectedTechnologies.some(
+                              (item) => item.id === technology.id,
+                            );
+                            return (
+                              <button
+                                aria-pressed={selected}
+                                className={selected ? "is-selected" : ""}
+                                key={technology.id}
+                                onClick={() =>
+                                  setSelectedTechnologies((items) =>
+                                    selected
+                                      ? items.filter((item) => item.id !== technology.id)
+                                      : [...items, technology],
+                                  )
+                                }
+                                type="button"
+                              >
+                                {isProgrammingLanguageIcon(technology.icon) ? (
+                                  <ProgrammingLanguageIcon
+                                    color={programmingIconColor(technology.icon, "#D4AF37")}
+                                    name={technology.icon}
+                                    size={18}
+                                  />
+                                ) : (
+                                  <Code2 aria-hidden="true" size={18} />
+                                )}
+                                <span>{technology.name}</span>
+                                {selected && <Check aria-hidden="true" size={14} />}
+                              </button>
+                            );
+                          })}
+                        {projectTechnologyOptions.filter((technology) =>
+                          technology.name.toLowerCase().includes(technologySearch.trim().toLowerCase()),
+                        ).length === 0 && (
+                          <p className="cms-project-technology-empty">
+                            No technologies match your search.
+                          </p>
+                        )}
+                      </div>
+                    </section>
+                    <div className="cms-project-media-field">
+                      <strong>6. Project Media</strong>
+                      <p>
+                        Upload supporting images, screenshots, and MP4 or WebM demonstrations. Up to 30
+                        files; images up to 8 MB and videos up to 50 MB each.
+                      </p>
+                      <label className="cms-file-choice">
+                        Add project media
+                        <input
+                          accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
+                          multiple
+                          onChange={(event) => {
+                            addProjectMediaFiles(event.currentTarget.files);
+                            event.currentTarget.value = "";
+                          }}
+                          type="file"
+                        />
+                      </label>
+                      {projectMediaItems.length > 0 && (
+                        <div aria-label="Project media files" className="cms-project-media-grid">
+                          {projectMediaItems.map((item, mediaIndex) => (
+                            <div className="cms-project-media-item" key={`${item.url}-${mediaIndex}`}>
+                              {item.type === "video" ? (
+                                <video muted preload="metadata" src={item.url} />
+                              ) : (
+                                <img alt={`Project media ${mediaIndex + 1}`} src={item.url} />
+                              )}
+                              <span>
+                                {item.type === "video" ? "Video" : "Image"} {mediaIndex + 1}
+                              </span>
+                              <button
+                                aria-label={`Remove project media ${mediaIndex + 1}`}
+                                onClick={() => removeProjectMediaItem(mediaIndex)}
+                                type="button"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                </>
+              )}
+              {editor.kind === "skill" && (
+                <>
+                  <label className="cms-input-label">
+                    Skill name
+                    <input
+                      autoFocus
+                      onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+                      required
+                      value={draft.name}
+                    />
+                  </label>
+                  <div className="cms-skill-icon-field">
+                    <span>Language, framework, or database icon</span>
+                    <button
+                      aria-label="Choose technology icon"
+                      className="cms-social-icon-trigger"
+                      onClick={() => {
+                        setIconSearch("");
+                        setSkillIconPickerOpen(true);
+                      }}
+                      type="button"
+                    >
+                      {isProgrammingLanguageIcon(draft.icon) ? (
+                        <ProgrammingLanguageIcon name={draft.icon} size={18} />
+                      ) : (
+                        <Code2 size={18} />
+                      )}
+                      <span>
+                        {programmingIconOptions.find((option) => option.name === draft.icon)?.label ??
+                          "Choose an icon"}
+                      </span>
+                      <Search size={14} />
+                    </button>
+                    <small>Search and select the matching technology logo.</small>
+                  </div>
+                  <div className="cms-form-row">
+                    <label className="cms-input-label">
+                      Proficiency (%)
+                      <input
+                        max="100"
+                        min="0"
+                        onChange={(event) => setDraft({ ...draft, level: event.target.value })}
+                        required
+                        type="number"
+                        value={draft.level}
+                      />
+                    </label>
+                    <label className="cms-input-label">
+                      Category
+                      <select
+                        onChange={(event) => setDraft({ ...draft, category: event.target.value })}
+                        required
+                        value={draft.category}
+                      >
+                        <option value="Frontend">Frontend</option>
+                        <option value="Backend">Backend</option>
+                        <option value="Databases">Databases</option>
+                        <option value="Tools">Tools</option>
+                        <option value="Mobile App">Mobile App</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label className="cms-input-label">
+                    Accent color
+                    <input
+                      onChange={(event) => setDraft({ ...draft, color: event.target.value })}
+                      type="color"
+                      value={draft.color}
+                    />
+                  </label>
+                </>
+              )}
+              {editor.kind === "experience" && (
+                <>
+                  <label className="cms-input-label">
+                    Role or title
+                    <input
+                      autoFocus
+                      onChange={(event) => setDraft({ ...draft, role: event.target.value })}
+                      required
+                      value={draft.role}
+                    />
+                  </label>
+                  <div className="cms-form-row">
+                    <label className="cms-input-label">
+                      Company
+                      <input
+                        onChange={(event) => setDraft({ ...draft, company: event.target.value })}
+                        required
+                        value={draft.company}
+                      />
+                    </label>
+                    <label className="cms-input-label">
+                      Date range
+                      <input
+                        onChange={(event) => setDraft({ ...draft, year: event.target.value })}
+                        required
+                        value={draft.year}
+                      />
+                    </label>
+                  </div>
+                  <label className="cms-input-label">
+                    Location
+                    <input
+                      onChange={(event) => setDraft({ ...draft, location: event.target.value })}
+                      value={draft.location}
+                    />
+                  </label>
+                  <label className="cms-input-label">
+                    Description
+                    <textarea
+                      onChange={(event) => setDraft({ ...draft, desc: event.target.value })}
+                      required
+                      rows={4}
+                      value={draft.desc}
+                    />
+                  </label>
+                  <label className="cms-input-label">
+                    Workplace photo URL <small>Optional if uploading an image from your files.</small>
+                    <input
+                      onChange={(event) => setDraft({ ...draft, image: event.target.value })}
+                      type="url"
+                      value={draft.image.startsWith("blob:") ? "" : draft.image}
+                    />
+                  </label>
+                  <label className="cms-input-label">
+                    Upload workplace photo
+                    <span className="cms-file-choice">
+                      Choose workplace photo
+                      <input
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        onChange={(event) => {
+                          addExperienceImage(event.currentTarget.files?.[0]);
+                          event.currentTarget.value = "";
+                        }}
+                        type="file"
+                      />
+                    </span>
+                    <small>PNG, JPEG, WebP, or GIF · max 8 MB</small>
+                  </label>
+                  {experienceImage && (
+                    <div className="cms-certificate-upload-preview">
+                      <img alt="Workplace photo preview" src={experienceImage.url} />
+                      <span>Workplace photo ready</span>
+                    </div>
+                  )}
+                </>
+              )}
+              {editor.kind === "certificate" && (
+                <>
+                  <label className="cms-input-label">
+                    Certificate title
+                    <input
+                      autoFocus
+                      onChange={(event) => setDraft({ ...draft, title: event.target.value })}
+                      required
+                      value={draft.title}
+                    />
+                  </label>
+                  <div className="cms-form-row">
+                    <label className="cms-input-label">
+                      Issued by
+                      <input
+                        onChange={(event) => setDraft({ ...draft, issuer: event.target.value })}
+                        required
+                        value={draft.issuer}
+                      />
+                    </label>
+                    <label className="cms-input-label">
+                      Year or date
+                      <input
+                        onChange={(event) => setDraft({ ...draft, year: event.target.value })}
+                        required
+                        value={draft.year}
+                      />
+                    </label>
+                  </div>
+                  <label className="cms-input-label">
+                    Short description
+                    <textarea
+                      maxLength={500}
+                      onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+                      rows={3}
+                      value={draft.description}
+                    />
+                  </label>
+                  <label className="cms-input-label">
+                    Certificate URL <small>Optional link to the certificate or verification page.</small>
+                    <input
+                      maxLength={2000}
+                      onChange={(event) => setDraft({ ...draft, certificateUrl: event.target.value })}
+                      type="url"
+                      value={draft.certificateUrl}
+                    />
+                  </label>
+                  <label className="cms-input-label">
+                    Certificate image URL <small>Optional when uploading a file.</small>
+                    <input
+                      onChange={(event) => setDraft({ ...draft, image: event.target.value })}
+                      type="url"
+                      value={draft.image.startsWith("blob:") ? "" : draft.image}
+                    />
+                  </label>
+                  <label className="cms-input-label">
+                    Upload certificate from your files
+                    <span className="cms-file-choice">
+                      Choose certificate image
+                      <input
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        onChange={(event) => {
+                          addCertificateImage(event.currentTarget.files?.[0]);
+                          event.currentTarget.value = "";
+                        }}
+                        type="file"
+                      />
+                    </span>
+                    <small>PNG, JPEG, WebP, or GIF · max 8 MB</small>
+                  </label>
+                  {certificateImage && (
+                    <div className="cms-certificate-upload-preview">
+                      <img alt="Certificate upload preview" src={certificateImage.url} />
+                      <span>Ready to save</span>
+                    </div>
+                  )}
+                </>
+              )}
+              <div className="cms-modal-actions">
+                <button className="cms-quiet-btn" onClick={closeEditor} type="button">
+                  Cancel
+                </button>
+                <button className="cms-primary-btn" disabled={busy} type="submit">
+                  {busy ? "Uploading..." : editor.index === null ? "Add to portfolio" : "Save item"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+      {iconPickerIndex !== null && (
+        <div
+          className="cms-modal-backdrop cms-social-icon-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setIconPickerIndex(null);
+          }}
+        >
+          <section
+            aria-labelledby="cms-social-icon-title"
+            aria-modal="true"
+            className="cms-modal cms-social-icon-dialog"
+            role="dialog"
+          >
+            <div className="cms-modal-heading">
+              <div>
+                <span className="cms-section-index">SOCIAL PROFILE ICON</span>
+                <h2 id="cms-social-icon-title">Choose a platform</h2>
+              </div>
+              <button
+                aria-label="Close icon picker"
+                className="cms-icon-button"
+                onClick={() => setIconPickerIndex(null)}
+                type="button"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <label className="cms-social-icon-search">
+              <Search aria-hidden="true" size={17} />
+              <input
+                autoFocus
+                onChange={(event) => setIconSearch(event.target.value)}
+                placeholder="Search social media..."
+                type="search"
+                value={iconSearch}
+              />
+            </label>
+            <div aria-label="Available social platforms" className="cms-social-icon-grid">
+              {socialIconOptions
+                .filter((option) => option.label.toLowerCase().includes(iconSearch.trim().toLowerCase()))
+                .map((option) => (
+                  <button
+                    aria-pressed={content.contact.socials[iconPickerIndex]?.icon === option.name}
+                    className={
+                      content.contact.socials[iconPickerIndex]?.icon === option.name ? "is-selected" : ""
+                    }
+                    key={option.name}
+                    onClick={() => {
+                      updateSocial(iconPickerIndex, "icon", option.name);
+                      setIconPickerIndex(null);
+                    }}
+                    type="button"
+                  >
+                    <SocialBrandIcon name={option.name} size={20} />
+                    <span>{option.label}</span>
+                  </button>
+                ))}
+            </div>
+            {socialIconOptions.filter((option) =>
+              option.label.toLowerCase().includes(iconSearch.trim().toLowerCase()),
+            ).length === 0 && <p className="cms-social-icon-empty">No icons match your search.</p>}
+          </section>
+        </div>
+      )}
+      {skillIconPickerOpen && (
+        <div
+          className="cms-modal-backdrop cms-social-icon-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSkillIconPickerOpen(false);
+          }}
+        >
+          <section
+            aria-labelledby="cms-skill-icon-title"
+            aria-modal="true"
+            className="cms-modal cms-social-icon-dialog"
+            role="dialog"
+          >
+            <div className="cms-modal-heading">
+              <div>
+                <span className="cms-section-index">TECHNICAL SKILL ICON</span>
+                <h2 id="cms-skill-icon-title">Choose a technology</h2>
+              </div>
+              <button
+                aria-label="Close skill icon picker"
+                className="cms-icon-button"
+                onClick={() => setSkillIconPickerOpen(false)}
+                type="button"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <label className="cms-social-icon-search">
+              <Search aria-hidden="true" size={17} />
+              <input
+                autoFocus
+                onChange={(event) => setIconSearch(event.target.value)}
+                placeholder="Search languages, frameworks, and databases..."
+                type="search"
+                value={iconSearch}
+              />
+            </label>
+            <div aria-label="Available technology icons" className="cms-social-icon-grid">
+              {programmingIconOptions
+                .filter((option) => option.label.toLowerCase().includes(iconSearch.trim().toLowerCase()))
+                .map((option) => (
+                  <button
+                    aria-pressed={draft.icon === option.name}
+                    className={draft.icon === option.name ? "is-selected" : ""}
+                    key={option.name}
+                    onClick={() => {
+                      setDraft((current) => ({ ...current, icon: option.name }));
+                      setSkillIconPickerOpen(false);
+                    }}
+                    type="button"
+                  >
+                    {isProgrammingLanguageIcon(option.name) ? (
+                      <ProgrammingLanguageIcon name={option.name} size={20} />
+                    ) : (
+                      <Code2 size={20} />
+                    )}
+                    <span>{option.label}</span>
+                  </button>
+                ))}
+            </div>
+            {programmingIconOptions.filter((option) =>
+              option.label.toLowerCase().includes(iconSearch.trim().toLowerCase()),
+            ).length === 0 && <p className="cms-social-icon-empty">No icons match your search.</p>}
+          </section>
+        </div>
+      )}
     </div>
   );
 }

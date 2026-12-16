@@ -1,19 +1,26 @@
 import type { Metadata } from "next";
-import "../frontend/src/styles.css";
-import "../frontend/src/admin.css";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import "./portfolio/pine.css";
 
 export const metadata: Metadata = {
-  title: "ABdilahi Portfolio",
+  title: "Abdilahi Portfolio",
   description: "Full-stack developer portfolio.",
-  icons: {
-    icon: "/api/profile-icon",
-    apple: "/api/profile-icon",
-  },
+  icons: { icon: "/api/profile-icon", apple: "/api/profile-icon" },
 };
+
+const themeScript = `try{document.documentElement.dataset.portfolioTheme=location.pathname.startsWith('/admin')||localStorage.getItem('portfolio-theme')==='dark'?'dark':'light'}catch{}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html data-portfolio-theme="dark" lang="en">
+    <html
+      lang="en"
+      className={GeistSans.variable + " " + GeistMono.variable}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );
