@@ -87,7 +87,7 @@ async function requirePersistentMediaStorage(): Promise<void> {
 }
 
 export async function checkAdminSession(): Promise<SessionResponse> {
-  const response = await fetch(apiUrl("/api/admin/session"), {
+  const response = await fetchAdminWithTimeout(apiUrl("/api/admin/session"), {
     credentials: "include",
     cache: "no-store",
   });
@@ -129,10 +129,11 @@ export async function changeAdminPassword(
 }
 
 export async function adminLogout(): Promise<void> {
-  await fetch(apiUrl("/api/admin/logout"), {
+  const response = await fetchAdminWithTimeout(apiUrl("/api/admin/logout"), {
     method: "POST",
     credentials: "include",
   });
+  if (!response.ok) throw new Error("Could not end the admin session.");
 }
 
 export async function loadAdminPortfolio(): Promise<AdminPortfolioSnapshot> {
