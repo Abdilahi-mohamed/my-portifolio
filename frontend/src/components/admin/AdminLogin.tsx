@@ -34,19 +34,20 @@ export function AdminLogin({ onSuccess, configured }: AdminLoginProps) {
   return (
     <main className="cms-login-page">
       <section className="cms-login-card">
-        <span className="cms-login-icon"><ShieldCheck size={34} strokeWidth={2.5} /></span>
-        <h1>OPEN ADMIN PAGE</h1>
-        <p className="cms-login-intro">Welcome back! Please enter your credentials</p>
+        <span className="cms-login-icon">
+          <ShieldCheck size={34} strokeWidth={2.5} />
+        </span>
+        <h1>Portfolio admin</h1>
+        <p className="cms-login-intro">Sign in to manage your portfolio.</p>
         {!configured && (
           <p className="cms-config-note" role="alert">
             Admin access is not configured. Set <code>ADMIN_USERNAME</code> and{" "}
-            <code>ADMIN_PASSWORD</code> in{" "}
-            <code>backend/.env</code>.
+            <code>ADMIN_PASSWORD</code> in <code>backend/.env</code>.
           </p>
         )}
         <form onSubmit={handleSubmit}>
           <label className="cms-field">
-            <span>USERNAME</span>
+            <span>Username</span>
             <span className="cms-login-input">
               <UserRound aria-hidden="true" size={22} />
               <input
@@ -61,7 +62,7 @@ export function AdminLogin({ onSuccess, configured }: AdminLoginProps) {
             </span>
           </label>
           <label className="cms-field">
-            <span>PASSWORD</span>
+            <span>Password</span>
             <span className="cms-login-input">
               <KeyRound aria-hidden="true" size={21} />
               <input
@@ -83,12 +84,24 @@ export function AdminLogin({ onSuccess, configured }: AdminLoginProps) {
               </button>
             </span>
           </label>
-          {error && <p className="cms-error" role="alert">{error}</p>}
+          {error && (
+            <p className="cms-error" role="alert">
+              {error}
+            </p>
+          )}
           <button className="cms-login-submit" disabled={!configured || busy} type="submit">
-            {busy ? "SIGNING IN..." : <>SIGN IN <ArrowRight size={19} strokeWidth={2.5} /></>}
+            {busy ? (
+              "Signing in…"
+            ) : (
+              <>
+                Sign in <ArrowRight size={17} />
+              </>
+            )}
           </button>
         </form>
-        <a className="cms-login-back" href="/">Back to portfolio</a>
+        <a className="cms-login-back" href="/">
+          Back to portfolio
+        </a>
       </section>
     </main>
   );

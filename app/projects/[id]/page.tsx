@@ -1,9 +1,5 @@
-"use client";
-
-import dynamic from "next/dynamic";
-
-const PortfolioApp = dynamic(() => import("@/frontend/src/components/App"), { ssr: false });
-
-export default function ProjectPage() {
-  return <PortfolioApp />;
-}
+import { pageFor } from "@/app/portfolio/server";
+export const dynamic = "force-dynamic";
+const route = pageFor("projects");
+export const generateMetadata = route.generateMetadata;
+export default route.Page;
