@@ -1,7 +1,7 @@
 import type { PortfolioContent } from "./types";
 
 const portfolioCacheKey = "portfolio-content-cache";
-const portfolioUpdateChannel = typeof BroadcastChannel === "undefined"
+const portfolioUpdateChannel = typeof window === "undefined" || typeof BroadcastChannel === "undefined"
   ? null
   : new BroadcastChannel("portfolio-content");
 

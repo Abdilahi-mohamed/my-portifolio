@@ -7,9 +7,11 @@ import { adminLogin } from "./adminApi";
 type AdminLoginProps = {
   onSuccess: () => Promise<void>;
   configured: boolean;
+  checking: boolean;
+  onRetry?: () => void;
 };
 
-export function AdminLogin({ onSuccess, configured }: AdminLoginProps) {
+export function AdminLogin({ onSuccess, configured, checking, onRetry }: AdminLoginProps) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -18,7 +20,7 @@ export function AdminLogin({ onSuccess, configured }: AdminLoginProps) {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (busy) return;
+    if (busy || checking || onRetry || !configured) return;
     setBusy(true);
     setError("");
     try {
@@ -89,7 +91,19 @@ export function AdminLogin({ onSuccess, configured }: AdminLoginProps) {
               {error}
             </p>
           )}
-          <button className="cms-login-submit" disabled={!configured || busy} type="submit">
+          {onRetry && (
+            <div role="alert">
+              Could not prepare a new session.{" "}
+              <button type="button" onClick={onRetry}>
+                Try again
+              </button>
+            </div>
+          )}
+          <button
+            className="cms-login-submit"
+            disabled={checking || !!onRetry || !configured || busy}
+            type="submit"
+          >
             {busy ? (
               "Signing in…"
             ) : (

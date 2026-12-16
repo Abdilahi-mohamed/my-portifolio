@@ -890,7 +890,11 @@ export function AdminDashboard({
   };
 
   const signOut = async () => {
-    await adminLogout();
+    try {
+      await adminLogout();
+    } catch {
+      // The login gate retries session cleanup before accepting another login.
+    }
     onSignedOut();
   };
 
