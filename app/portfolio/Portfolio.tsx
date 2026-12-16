@@ -268,7 +268,6 @@ function Work({ data }: { data: Data }) {
               </h3>
               <p>{summary(p)}</p>
             </a>
-            <Tags p={p} />
             <ProjectLinks p={p} />
           </article>
         ))}
@@ -405,7 +404,7 @@ export default function Portfolio(props: Props) {
           </a>
         </footer>
       </main>
-      <Dock contact={data.contact} detail={detail} />
+      <Dock detail={detail} />
     </div>
   );
 }

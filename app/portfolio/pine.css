@@ -490,7 +490,7 @@ details[open] summary svg {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 13px;
   background: var(--card);
   border: 1px solid var(--line);
   transition-duration: 0.3s;
@@ -507,7 +507,8 @@ details[open] summary svg {
   font-weight: 400;
 }
 .shot {
-  aspect-ratio: 16/10;
+  aspect-ratio: 2 / 1;
+  max-height: 185px;
   overflow: hidden;
   background: var(--mist);
   border-bottom: 1px solid var(--line);
@@ -525,12 +526,13 @@ details[open] summary svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 17px;
+  font-size: 16px;
   letter-spacing: -0.025em;
-  padding: 16px 16px 6px;
+  padding: 12px 14px 4px;
 }
 .grid p {
-  padding: 0 16px;
+  padding: 0 14px;
+  line-height: 1.5;
 }
 .pine .tags {
   gap: 6px;
@@ -546,15 +548,12 @@ details[open] summary svg {
   font-weight: 500;
   border-radius: 6px;
 }
-.grid .tags {
-  margin: 16px;
-}
 .pine .links {
   gap: 14px;
   font-size: 13px;
 }
 .grid .links {
-  margin: 0 16px 16px;
+  margin: 10px 14px 12px;
 }
 .pine .links a,
 .pine footer a,
@@ -722,11 +721,9 @@ details[open] summary svg {
   display: flex;
   transition: none;
 }
-.dock [aria-label="GitHub"],
 .dock button:last-child {
   margin-left: 13px;
 }
-.dock [aria-label="GitHub"]::before,
 .dock button::before {
   content: "";
   position: absolute;
@@ -890,7 +887,7 @@ html:not([data-portfolio-theme="dark"]) .sun,
     padding: 5px;
   }
   .pine .dock :is(a, button) {
-    width: min(44px, calc((100vw - 54px) / 7));
+    width: min(44px, calc((100vw - 44px) / 7));
   }
   .pine .actions {
     gap: 8px;
@@ -930,12 +927,6 @@ html:not([data-portfolio-theme="dark"]) .sun,
   .pine .location {
     font-size: 12px;
     gap: 4px;
-  }
-  .pine .dock [aria-label="LinkedIn"] {
-    display: none;
-  }
-  .pine .dock :is(a, button) {
-    width: 43px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -12,9 +12,9 @@ import {
 import {
   House,
   FolderOpen,
+  CodeXml,
   BriefcaseBusiness,
-  Github,
-  Linkedin,
+  Award,
   Instagram,
   Mail,
   Sun,
@@ -53,7 +53,7 @@ function changeTheme() {
     // The selected theme still applies when persistent storage is disabled.
   }
 }
-export function Dock({ contact, detail }: { contact: ContactData; detail: string }) {
+export function Dock({ detail }: { detail: string }) {
   const [active, setActive] = useState(detail || "profile");
   const cursor = useMotionValue(-1);
   const reduced = useReducedMotion();
@@ -97,14 +97,13 @@ export function Dock({ contact, detail }: { contact: ContactData; detail: string
     };
   }, [detail, router]);
   const prefix = detail ? "/" : "";
-  const social = (icon: string) => contact.socials.find((item) => item.icon === icon)?.url;
   const links = [
     { label: "Home", id: "profile", icon: House },
     { label: "Projects", id: "projects", icon: FolderOpen },
+    { label: "Skills", id: "skills", icon: CodeXml },
+    { label: "Certificates", id: "certificates", icon: Award },
     { label: "Experience", id: "experience", icon: BriefcaseBusiness },
-    { label: "GitHub", url: social("Github"), icon: Github },
-    { label: "LinkedIn", url: social("Linkedin"), icon: Linkedin },
-    { label: "Email", id: "contact", icon: Mail },
+    { label: "Contact Me", id: "contact", icon: Mail },
   ];
   return (
     <nav
@@ -115,23 +114,19 @@ export function Dock({ contact, detail }: { contact: ContactData; detail: string
       }}
       onPointerLeave={() => cursor.set(-1)}
     >
-      {links.map(({ label, id, url, icon: Icon }) =>
-        !url && !id ? null : (
-          <a
-            key={label}
-            aria-label={label}
-            aria-current={id === active ? "location" : undefined}
-            href={url || prefix + "#" + id}
-            target={url ? "_blank" : undefined}
-            rel={url ? "noreferrer" : undefined}
-          >
-            <Magnify cursor={cursor}>
-              <Icon size={20} />
-            </Magnify>
-            <small>{label}</small>
-          </a>
-        ),
-      )}
+      {links.map(({ label, id, icon: Icon }) => (
+        <a
+          key={label}
+          aria-label={label}
+          aria-current={id === active ? "location" : undefined}
+          href={prefix + "#" + id}
+        >
+          <Magnify cursor={cursor}>
+            <Icon size={20} />
+          </Magnify>
+          <small>{label}</small>
+        </a>
+      ))}
       <button type="button" aria-label="Toggle theme" onClick={changeTheme}>
         <Magnify cursor={cursor}>
           <Sun className="sun" size={20} />
